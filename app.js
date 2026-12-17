@@ -9,7 +9,18 @@ const V={spec:{id:"spec",g:"Your spec"},gear:{id:"gear",g:"Your spec",name:"Pre-
 const specName=()=>`${sp().s} ${sp().c}`;
 const roleLabel=s=>s.r==="dps"?s.k:ROLE[s.r];
 
+const THEME={Warrior:["#C69B6D","#6e4a2a","#21180f"],Paladin:["#F48CBA","#9c2f63","#2a0f1c"],Priest:["#FFFFFF","#4d4f5c","#1b1b22"],Druid:["#FF7C0A","#a14600","#2a1400"],Shaman:["#0070DD","#004a94","#ffffff"],Hunter:["#AAD372","#4b6b1f","#16200a"],Mage:["#3FC7EB","#0e6b85","#06222b"],Rogue:["#FFF468","#7a6d00","#262200"],Warlock:["#8788EE","#3f3fa3","#14143a"]};
+function applyTheme(){
+  const [c,deep,on]=THEME[prof.c]||THEME.Warrior,r=document.documentElement.style;
+  r.setProperty("--war",c);r.setProperty("--red",deep);r.setProperty("--onwar",on);
+  r.setProperty("--red2",`light-dark(${deep},${prof.c==="Priest"?"#d7d9e6":c})`);
+  r.setProperty("--bg",`light-dark(color-mix(in srgb,${c} 7%,#fbf9f6),color-mix(in srgb,${c} 6%,#131216))`);
+  r.setProperty("--chip",`light-dark(color-mix(in srgb,${c} 16%,#f6f3ef),color-mix(in srgb,${c} 14%,#232129))`);
+  r.setProperty("--line",`light-dark(color-mix(in srgb,${c} 22%,#e8e3dc),color-mix(in srgb,${c} 18%,#33303a))`);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c;
+}
 function pickers(){
+  applyTheme();
   $("#cls").innerHTML=CLASSES.map(c=>`<option ${c===prof.c?"selected":""}>${c}</option>`).join("");
   $("#spc").innerHTML=SPECS.filter(x=>x.c===prof.c).map(x=>`<option value="${esc(x.s)}" ${x.s===prof.s?"selected":""}>${esc(x.s)} · ${esc(roleLabel(x))}</option>`).join("");
   $("#who").textContent=`${specName()} · ${roleLabel(sp())}`;
