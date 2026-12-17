@@ -138,22 +138,40 @@ function gearView(){
   <div class="gear">${items.map((it,i)=>`<section class="gs"><h4>${esc(it[0])}</h4><label class="gi top"><input type="checkbox" id="g2-${i}" data-g2="${i}" data-key="${esc(key)}" ${own[i]?"checked":""}><span><b>${linkList(it[1],itemN)}</b></span></label></section>`).join("")}</div>`;
 }
 
+// ---- Talent trees ----
+const ICO="https://wow.zamimg.com/images/wow/icons/medium/";
+const initials=n=>n.replace(/[^A-Za-z ]/g,"").split(" ").filter(w=>w&&!/^(of|the|and)$/i.test(w)).slice(0,2).map(w=>w[0]).join("");
+function talentTree(c,ranks,order){
+  const T=TAL[c];if(!T)return "";
+  return `<div class="tt3">${T.map((tr,ti)=>{
+    const rk=ranks?ranks[ti]:null;let pts=0;
+    const val=i=>rk?+rk[i]:(order&&order[tr.t[i][0]]?1:0);
+    const arrows=tr.t.map((t,i)=>{if(!t[4])return "";const pi=tr.t.findIndex(x=>x[0]===t[4]);if(pi<0)return "";const p=tr.t[pi],on=val(i)>0;
+      return p[2]===t[2]?`<i class="arr v${on?" on":""}" style="grid-column:${t[2]};grid-row:${p[1]}/${t[1]+1}"></i>`:p[1]===t[1]?`<i class="arr h${on?" on":""}" style="grid-row:${t[1]};grid-column:${Math.min(p[2],t[2])}/${Math.max(p[2],t[2])+1}"></i>`:""}).join("");
+    const cells=tr.t.map((t,i)=>{const r=rk?+rk[i]:0;pts+=r;const st=order&&order[t[0]];const on=rk?r>0:!!st;
+      return `<div class="tal${on?" on":""}${rk&&r===t[3]?" max":""}" style="grid-row:${t[1]};grid-column:${t[2]}" data-tal="${esc(c)}|${ti}|${i}|${rk?r:-1}" tabindex="0" aria-label="${esc(t[0])}${rk?`, ${r} of ${t[3]}`:st?`, step ${st}`:""}"><span class="ti">${esc(initials(t[0]))}</span><img src="${ICO}${t[5]}.jpg" alt="" loading="lazy"><b>${rk?r+"/"+t[3]:st||""}</b></div>`}).join("");
+    return `<section class="ttree"><h5><span>${esc(tr.n)}</span>${rk?`<span>${pts}</span>`:""}</h5><div class="tgrid">${arrows}${cells}</div></section>`}).join("")}</div>`;
+}
+const ptsOf=key=>TBUILD[key]?TBUILD[key].map(r=>[...r].reduce((a,b)=>a+ +b,0)).join(" / "):"";
+const lvOrder=t=>{const o={};t.forEach((x,i)=>{const n=x.replace(/\s*\(.*\)\s*$/,"").trim();if(!o[n])o[n]=i+1});return o};
 function buildsView(){
   const c=prof.c,B=BUILDS[c],role=sp().r,host=u=>u.includes("icy-veins")?"Icy Veins":"Rankedboost";
   const list=t=>`<ul class="tl">${t.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
   const src=u=>`<a class="src" href="${u}" target="_blank" rel="noopener">Full build on ${host(u)} ↗</a>`;
   const pts=p=>p?`<span class="pts" title="${esc(TREES[c])}">${esc(p)}</span>`:"";
   const raid=[...B.raid].sort((a,b)=>(b.r===role)-(a.r===role));
-  const card=(x)=>`<article class="bc ${x.r===role?"mine":""}"><div class="bhd"><b>${esc(x.s)}</b><span class="rl">${ROLE[x.r]}</span><span class="tier t${x.tier}">${x.tier} tier</span>${x.r===role?'<span class="you-tag">Your role</span>':""}</header>
-    <p class="bn">${esc(x.name)} ${pts(x.pts)}</p>${list(x.t)}${x.flex?`<p class="flex"><b>Flex:</b> ${esc(x.flex)}</p>`:""}${src(x.src)}</article>`;
+  const card=(x)=>{const k=c+"|raid|"+x.s;return `<article class="bc wide ${x.r===role?"mine":""}"><div class="bhd"><b>${esc(x.s)}</b><span class="rl">${ROLE[x.r]}</span><span class="tier t${x.tier}">${x.tier} tier</span>${x.r===role?'<span class="you-tag">Your role</span>':""}</div>
+    <p class="bn">${esc(x.name)} ${pts(ptsOf(k)||x.pts)}</p>${talentTree(c,TBUILD[k])}<details class="bwhy"><summary>Key talents and swaps</summary>${list(x.t)}${x.flex?`<p class="flex"><b>Flex:</b> ${esc(x.flex)}</p>`:""}</details>${src(x.src)}</article>`};
   const row=k=>{const b=BUILDS[k],r=b.raid.map(x=>`${x.s.replace(/ \(.*\)/,"")} <small>${ROLE[x.r]} · ${x.tier}</small>`).join("<br>");
     return `<tr class="${k===c?"cur":""}"><th scope="row"><button type="button" class="lk" data-pick="${k}|${SPECS.find(s=>s.c===k).s}">${k}</button></th><td>${esc(b.lv.s)}</td><td>${r}</td><td>${esc(b.pvp.s)} <small>${b.pvp.tier}</small></td></tr>`};
-  return `<div class="hd"><h2>${esc(c)} talent builds</h2><span class="meta">Talent points shown as ${esc(TREES[c])}</span></div>
-  <section class="sec"><h3>Leveling: ${esc(B.lv.s)}</h3><p class="why">${esc(B.lv.why)}</p>${list(B.lv.t)}<p class="flex">${esc(B.lv.note)}</p>${src(B.lv.src)}</section>
-  <h3 class="bh">Raid</h3><div class="bgrid">${raid.map(card).join("")}</div>
-  <section class="sec"><h3>PvP: ${esc(B.pvp.s)} <span class="tier t${B.pvp.tier}">${B.pvp.tier} tier</span> ${pts(B.pvp.pts)}</h3><p class="why">${esc(B.pvp.play)}</p>${list(B.pvp.t)}${src(B.pvp.src)}</section>
+  const pk=c+"|pvp";
+  return `<div class="hd"><h2>${esc(c)} talent builds</h2><span class="meta">Trees: ${esc(TREES[c])}</span></div>
+  <p class="note" style="margin:0 0 10px">Green border means points spent, gold means maxed. Hover a talent (or tap it) to see what it is. Gold lines show talents that unlock the next one.</p>
+  <h3 class="bh">Raid</h3><div class="bstack">${raid.map(card).join("")}</div>
+  <section class="sec"><h3>PvP: ${esc(B.pvp.s)} <span class="tier t${B.pvp.tier}">${B.pvp.tier} tier</span> ${pts(ptsOf(pk)||B.pvp.pts)}</h3><p class="why">${esc(B.pvp.play)}</p>${talentTree(c,TBUILD[pk])}<details class="bwhy"><summary>Key talents</summary>${list(B.pvp.t)}</details>${src(B.pvp.src)}</section>
+  <section class="sec"><h3>Leveling: ${esc(B.lv.s)}</h3><p class="why">${esc(B.lv.why)}</p><p class="note" style="margin:0 0 6px">The numbers show the order to pick up each key talent while leveling. Fill the gaps with the talents in the note below.</p>${talentTree(c,null,lvOrder(B.lv.t))}${list(B.lv.t)}<p class="flex">${esc(B.lv.note)}</p>${src(B.lv.src)}</section>
   <h3 class="bh">Every class at a glance</h3><div class="scroll"><table class="as bt2"><thead><tr><th>Class</th><th>Leveling</th><th>Raid (best per role)</th><th>PvP</th></tr></thead><tbody>${Object.keys(BUILDS).map(row).join("")}</tbody></table></div>
-  <p class="note">Sources: leveling picks from <a href="https://allthings.how/wow-forever-best-leveling-spec/" target="_blank" rel="noopener">allthings.how</a>; leveling and raid builds from <a href="https://www.icy-veins.com/wow-forever/talent-calculator" target="_blank" rel="noopener">Icy Veins</a>; raid tiers from Icy Veins' PvE tier lists (Dec 10, 2026); PvP builds and grades from <a href="https://rankedboost.com/world-of-warcraft/forever/build/" target="_blank" rel="noopener">Rankedboost</a> (Dec 13, 2026). Icy Veins mostly doesn't publish point totals, so open the link for the exact build. Click a class in the table to switch to it.</p>`;
+  <p class="note">Sources: talent trees from <a href="https://talentsforever.com/" target="_blank" rel="noopener">Talents Forever</a> (CC BY 4.0, WoW Forever client build 1.60.1); raid builds from <a href="https://www.icy-veins.com/wow-forever/talent-calculator" target="_blank" rel="noopener">Icy Veins</a>' talent calculators; PvP builds and grades from <a href="https://rankedboost.com/world-of-warcraft/forever/build/" target="_blank" rel="noopener">Rankedboost</a> (Dec 13, 2026); leveling picks from <a href="https://allthings.how/wow-forever-best-leveling-spec/" target="_blank" rel="noopener">allthings.how</a>; raid tiers from Icy Veins' PvE tier lists (Dec 10, 2026). Click a class in the table to switch to it.</p>`;
 }
 function consumesView(){
   const s=sp(),e=ENCH[s.c+"|"+s.s];if(!e)return "<p>No data for this spec yet.</p>";
@@ -282,17 +300,26 @@ function showTip(a){
     placeTip()});
 }
 function hideTip(){tipEl=null;tip.classList.remove("on")}
+const STAT=["","Changed for Forever","New in Forever"];
+function showTal(el){
+  const [c,ti,i,r]=el.dataset.tal.split("|"),t=TAL[c][+ti].t[+i];tipEl=el;
+  tip.innerHTML=`<div class="ttn q">${esc(t[0])}</div><div>${+r>=0?`Rank ${r}/${t[3]}`:`${t[3]} rank${t[3]>1?"s":""}`} · ${esc(TAL[c][+ti].n)}, row ${t[1]}</div>${t[4]?`<div class="ttx">Requires ${esc(t[4])}</div>`:""}${t[6]?`<div class="ttx ttb">${STAT[t[6]]}</div>`:""}`;
+  tip.classList.add("on");placeTip();
+}
 document.addEventListener("pointerdown",e=>{lastPtr=e.pointerType||"mouse"},true);
-document.addEventListener("mouseover",e=>{if(lastPtr==="touch")return;const a=e.target.closest&&e.target.closest("a.it[data-id]");if(a&&a!==tipEl){mx=e.clientX;my=e.clientY;showTip(a)}});
+document.addEventListener("mouseover",e=>{if(lastPtr==="touch")return;const tl=e.target.closest&&e.target.closest(".tal");if(tl){if(tl!==tipEl){mx=e.clientX;my=e.clientY;showTal(tl)}return}const a=e.target.closest&&e.target.closest("a.it[data-id]");if(a&&a!==tipEl){mx=e.clientX;my=e.clientY;showTip(a)}});
 document.addEventListener("mousemove",e=>{if(tipEl&&lastPtr!=="touch"){mx=e.clientX;my=e.clientY;placeTip()}});
-document.addEventListener("mouseout",e=>{if(tipEl&&lastPtr!=="touch"&&e.target.closest&&e.target.closest("a.it")===tipEl&&!tipEl.contains(e.relatedTarget))hideTip()});
+document.addEventListener("mouseout",e=>{if(tipEl&&lastPtr!=="touch"&&e.target.closest&&e.target.closest("a.it,.tal")===tipEl&&!tipEl.contains(e.relatedTarget))hideTip()});
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.closest&&t.closest(".tal"))t.remove()},true);
 document.addEventListener("click",e=>{
+  const tl=e.target.closest&&e.target.closest(".tal");
+  if(tl){if(lastPtr==="touch"){const r=tl.getBoundingClientRect();mx=r.left;my=r.bottom;tipEl===tl?hideTip():showTal(tl)}return}
   const a=e.target.closest&&e.target.closest("a.it[data-id]");
   if(lastPtr==="touch"&&a){if(tipEl!==a){e.preventDefault();const r=a.getBoundingClientRect();mx=r.left;my=r.bottom;showTip(a)}else hideTip();return}
   if(tipEl&&!a)hideTip();
 },true);
-document.addEventListener("focusin",e=>{const a=e.target.closest&&e.target.closest("a.it[data-id]");if(a&&lastPtr!=="touch"){const r=a.getBoundingClientRect();mx=r.left;my=r.bottom;showTip(a)}});
-document.addEventListener("focusout",e=>{if(e.target===tipEl&&lastPtr!=="touch")hideTip()});
+document.addEventListener("focusin",e=>{const tl=e.target.closest&&e.target.closest(".tal");if(tl){if(lastPtr==="touch")return;const r=tl.getBoundingClientRect();mx=r.left;my=r.bottom;showTal(tl);return}const a=e.target.closest&&e.target.closest("a.it[data-id]");if(a&&lastPtr!=="touch"){const r=a.getBoundingClientRect();mx=r.left;my=r.bottom;showTip(a)}});
+document.addEventListener("focusout",e=>{if(e.target===tipEl)hideTip()});
 addEventListener("scroll",()=>{if(tipEl&&lastPtr==="touch")hideTip()},{passive:true});
 addEventListener("keydown",e=>{if(e.key==="Escape")hideTip()});
 
