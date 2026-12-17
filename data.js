@@ -742,3 +742,68 @@ const QUESTS={
  ["Egg Freezing / Egg Collection","Both","Rookery","Use the Eggscilloscope; collect 8 eggs","Steamwheedle rep"],
  ["Mea Culpa, Lord Valthalak","Both","Beast's room","Summon and kill Valthalak","Tier 0.5 step"]]
 };
+
+// Enchants: back/chest/wrist/hands/feet/main/off from Timesaver (checked Dec 12, 2026, by spec stat weights).
+// Head/legs/shoulder/neck by role from Rankedboost (game build 1.60.1, Dec 10, 2026).
+// Consumables by role from Conquestcapped raid consumables guide (Dec 16, 2026).
+const E7=(b,c,w,h,f,m,o)=>({Back:b,Chest:c,Wrist:w,Hands:h,Feet:f,"Main hand":m,"Off hand":o});
+const ENCH={
+"Warrior|Protection":["tank",E7("Agility","Greater Stats","Superior Agility","Superior Agility","Greater Agility","Crusader","Greater Stamina (shield)")],
+"Warrior|Fury":["str",E7("Agility","Greater Stats","Superior Strength","Superior Strength","Greater Agility","Crusader","Crusader (off-hand weapon)")],
+"Warrior|Arms":["str",E7("Agility","Greater Stats","Superior Strength","Superior Strength","Greater Agility","Crusader (or +25 Strength on a 2H)","")],
+"Paladin|Holy":["heal",E7("Superior Defense","Major Intellect","Healing Power","Healing Power","Greater Stamina","Healing Power","Superior Spirit")],
+"Paladin|Protection":["ptank",E7("Superior Defense","Major Stamina","Superior Stamina","Healing Power","Greater Stamina","Spell Power","Greater Stamina (shield)")],
+"Paladin|Retribution":["hyb",E7("Agility","Greater Stats","Greater Spellpower","Superior Strength","Greater Agility","Spellblasting","")],
+"Priest|Holy":["heal",E7("Superior Defense","Major Intellect","Healing Power","Healing Power","Spirit","Healing Power","Wisdom")],
+"Priest|Discipline":["heal",E7("Superior Defense","Major Intellect","Healing Power","Healing Power","Spirit","Healing Power","Wisdom")],
+"Priest|Shadow":["cast-shadow",E7("Superior Defense","Major Intellect","Greater Spellpower","Shadow Power","Spirit","Spell Power","Wisdom")],
+"Druid|Restoration":["heal",E7("Superior Defense","Greater Stats","Healing Power","Healing Power","Spirit","Healing Power","Wisdom")],
+"Druid|Feral (Bear)":["tank",E7("Agility","Greater Stats","Superior Agility","Superior Agility","Greater Agility","Crusader","")],
+"Druid|Feral (Cat)":["str",E7("Agility","Greater Stats","Superior Agility","Superior Agility","Greater Agility","Crusader","")],
+"Druid|Balance":["cast-nature",E7("Superior Defense","Major Intellect","Greater Spellpower","Arcane Power","Greater Stamina","Spell Power","Wisdom")],
+"Shaman|Restoration":["heal",E7("Superior Defense","Major Intellect","Healing Power","Healing Power","Greater Stamina","Healing Power","Superior Spirit")],
+"Shaman|Enhancement":["hyb",E7("Agility","Greater Stats","Superior Strength","Superior Strength","Greater Agility","Crusader","")],
+"Shaman|Elemental":["cast-nature",E7("Superior Defense","Major Intellect","Greater Spellpower","Natural Power","Greater Stamina","Spell Power","Greater Stamina (shield)")],
+"Hunter|Beast Mastery":["hunt",E7("Agility","Greater Stats","Superior Agility","Superior Agility","Greater Agility","Agility","")],
+"Hunter|Marksmanship":["hunt",E7("Agility","Greater Stats","Superior Agility","Superior Agility","Greater Agility","Agility","")],
+"Hunter|Survival":["hunt",E7("Agility","Greater Stats","Superior Agility","Superior Agility","Greater Agility","Agility","")],
+"Mage|Frost":["cast",E7("Superior Defense","Major Intellect","Greater Spellpower","Frost Power","Greater Stamina","Spell Power","Wisdom")],
+"Mage|Fire":["cast-fire",E7("Superior Defense","Major Intellect","Greater Spellpower","Fire Power","Greater Stamina","Spell Power","Wisdom")],
+"Mage|Arcane":["cast",E7("Superior Defense","Major Intellect","Greater Spellpower","Arcane Power","Greater Stamina","Spell Power","Wisdom")],
+"Rogue|Combat":["agi",E7("Agility","Greater Stats","Superior Agility","Superior Agility","Greater Agility","Crusader","Crusader")],
+"Rogue|Assassination":["agi",E7("Agility","Greater Stats","Superior Agility","Superior Agility","Greater Agility","Superior Striking","Superior Striking")],
+"Rogue|Subtlety":["agi",E7("Agility","Greater Stats","Superior Agility","Superior Agility","Greater Agility","Superior Striking","Superior Striking")],
+"Warlock|Affliction":["cast-shadow",E7("Superior Defense","Major Intellect","Greater Spellpower","Shadow Power","Greater Stamina","Spell Power","Wisdom")],
+"Warlock|Destruction":["cast-shadow",E7("Superior Defense","Major Intellect","Greater Spellpower","Shadow Power","Greater Stamina","Spell Power","Wisdom")],
+"Warlock|Demonology":["cast-shadow",E7("Superior Defense","Greater Stats","Greater Spellpower","Shadow Power","Greater Stamina","Spell Power","Wisdom")]
+};
+// Role kits: head/legs, shoulder, neck, then consumables.
+const KIT={
+tank:{head:"Lesser Arcanum of Tenacity (+125 Armor) or Voracity +8 Stamina",shoulder:"Fortitude of the Scourge (+16 Stam, +100 Armor)",neck:"+5 Strength",
+ flask:"Flask of the Titans",elix:"Elixir of the Phalanx + a threat elixir (Mongoose / Grizzly)",food:"Dirge's Kickin' Chimaerok Chops or Savory Turtle Stew",
+ weapon:"Dense Sharpening Stone (blades) or Dense Weightstone (blunt)",pot:"Greater Stoneshield Potion"},
+ptank:{head:"Lesser Arcanum of Tenacity (+125 Armor) or Voracity +8 Stamina",shoulder:"Fortitude of the Scourge (+16 Stam, +100 Armor)",neck:"+5 Strength",
+ flask:"Flask of the Titans",elix:"Elixir of the Phalanx; spell damage builds your threat, so add Greater Arcane Elixir",food:"Dirge's Kickin' Chimaerok Chops or Savory Turtle Stew",
+ weapon:"Wizard Oil (threat comes from spell damage)",pot:"Greater Stoneshield Potion; Major Mana Potion on long fights"},
+heal:{head:"Lesser Arcanum of Voracity +8 Intellect",shoulder:"Zandalar Signet of Serenity (+33 Healing)",neck:"+11 Healing, +4 Spell Damage",
+ flask:"Flask of Distilled Wisdom",elix:"Greater Cleric's Elixir + Greater Mageblood Elixir",food:"Sage's Tea, Soaring Pamplona or Bat Hachee",
+ weapon:"Lesser Mana Oil",pot:"Major Mana Potion; Major Mender's Potion for heavy phases"},
+cast:{head:"Arcanum of Focus (+8 Spell Power)",shoulder:"Zandalar Signet of Mojo (+18 Spell Power)",neck:"+6 Spell Power",
+ flask:"Flask of Supreme Power",elix:"Greater Arcane Elixir",food:"Baked Salmon or Lobster Stew",weapon:"Wizard Oil",pot:"Major Spellblasting Potion; Major Mana Potion"},
+str:{head:"Lesser Arcanum of Voracity +8 Strength",shoulder:"Zandalar Signet of Might (+30 AP)",neck:"+5 Strength",
+ flask:"Flask of Natural Aggression in Hyjal / Barrow Deeps; Flask of the Titans in Onyxia's Lair",elix:"Elixir of the Grizzly + Elixir of the Mongoose",food:"Steaming Stag Steak or Smoked Desert Dumplings",
+ weapon:"Elemental Sharpening Stone",pot:"Major Frenzy Potion (Warriors: Mighty Rage Potion)"},
+agi:{head:"Lesser Arcanum of Voracity +8 Agility",shoulder:"Zandalar Signet of Might (+30 AP)",neck:"+5 Strength",
+ flask:"Flask of Natural Aggression in Hyjal / Barrow Deeps; Flask of the Titans in Onyxia's Lair",elix:"Elixir of the Mongoose",food:"Swiftstrike Steak",
+ weapon:"Poisons, or Elemental Sharpening Stone",pot:"Major Frenzy Potion"},
+hunt:{head:"Lesser Arcanum of Voracity +8 Agility",shoulder:"Zandalar Signet of Might (+30 AP / RAP)",neck:"+5 Agility",
+ flask:"Flask of Natural Aggression in Hyjal / Barrow Deeps; Flask of the Titans in Onyxia's Lair",elix:"Elixir of the Mongoose + Elixir of Cunning",food:"Swiftstrike Steak",
+ weapon:"Elemental Sharpening Stone (melee weapon)",pot:"Major Frenzy Potion; Major Mana Potion"},
+hyb:{head:"Lesser Arcanum of Voracity +8 Strength",shoulder:"Zandalar Signet of Might (+30 AP)",neck:"+5 Strength",
+ flask:"Flask of Natural Aggression in Hyjal / Barrow Deeps; Flask of the Titans in Onyxia's Lair",elix:"Elixir of the Grizzly + Elixir of the Mongoose; you also use spell damage, so Greater Arcane Elixir is worth adding",food:"Steaming Stag Steak or Smoked Desert Dumplings",
+ weapon:"Elemental Sharpening Stone",pot:"Major Frenzy Potion; Major Mana Potion"}
+};
+KIT["cast-shadow"]={...KIT.cast,elix:"Greater Arcane Elixir + Elixir of Shadow Power"};
+KIT["cast-nature"]={...KIT.cast,elix:"Greater Arcane Elixir + Elixir of Nature Power"};
+KIT["cast-fire"]={...KIT.cast,elix:"Greater Arcane Elixir + Elixir of the Owl (no strong fire elixir)"};
+const STACK=["One flask at a time; it survives death. Elixirs last 1 hour and drop on death.","One elixir per stat (and only one crit elixir counts).","One Well Fed food buff (Dragonbreath Chili is the exception).","Intellect and Spirit elixirs and scrolls don't stack with Arcane Intellect or Divine Spirit.","All potions share a 2-minute cooldown. Runes and Healthstones have their own.","World buffs don't work inside raids.","Natural flasks give 30 Stamina anywhere, and their extra 2% bonus only works on Mount Hyjal, in Hyjal Summit and in Barrow Deeps."];
