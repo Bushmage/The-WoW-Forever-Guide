@@ -139,7 +139,9 @@ function gearView(){
 }
 
 // ---- Talent trees ----
-const ICO="https://wow.zamimg.com/images/wow/icons/medium/";
+const TIX={};TICON.forEach((n,i)=>TIX[n]=i);
+const ICW=20,ICH=Math.ceil(TICON.length/ICW);
+const icon=n=>{const i=TIX[n];return i==null?"":`<i class="ic" style="background-position:${(i%ICW)/(ICW-1)*100}% ${Math.floor(i/ICW)/(ICH-1)*100}%"></i>`};
 const initials=n=>n.replace(/[^A-Za-z ]/g,"").split(" ").filter(w=>w&&!/^(of|the|and)$/i.test(w)).slice(0,2).map(w=>w[0]).join("");
 function talentTree(c,ranks,order){
   const T=TAL[c];if(!T)return "";
@@ -149,8 +151,8 @@ function talentTree(c,ranks,order){
     const arrows=tr.t.map((t,i)=>{if(!t[4])return "";const pi=tr.t.findIndex(x=>x[0]===t[4]);if(pi<0)return "";const p=tr.t[pi],on=val(i)>0;
       return p[2]===t[2]?`<i class="arr v${on?" on":""}" style="grid-column:${t[2]};grid-row:${p[1]}/${t[1]+1}"></i>`:p[1]===t[1]?`<i class="arr h${on?" on":""}" style="grid-row:${t[1]};grid-column:${Math.min(p[2],t[2])}/${Math.max(p[2],t[2])+1}"></i>`:""}).join("");
     const cells=tr.t.map((t,i)=>{const r=rk?+rk[i]:0;pts+=r;const st=order&&order[t[0]];const on=rk?r>0:!!st;
-      return `<div class="tal${on?" on":""}${rk&&r===t[3]?" max":""}" style="grid-row:${t[1]};grid-column:${t[2]}" data-tal="${esc(c)}|${ti}|${i}|${rk?r:-1}" tabindex="0" aria-label="${esc(t[0])}${rk?`, ${r} of ${t[3]}`:st?`, step ${st}`:""}"><span class="ti">${esc(initials(t[0]))}</span><img src="${ICO}${t[5]}.jpg" alt="" loading="lazy"><b>${rk?r+"/"+t[3]:st||""}</b></div>`}).join("");
-    return `<section class="ttree"><h5><span>${esc(tr.n)}</span>${rk?`<span>${pts}</span>`:""}</h5><div class="tgrid">${arrows}${cells}</div></section>`}).join("")}</div>`;
+      return `<div class="tal${on?" on":""}${rk&&r===t[3]?" max":""}" style="grid-row:${t[1]};grid-column:${t[2]}" data-tal="${esc(c)}|${ti}|${i}|${rk?r:-1}" tabindex="0" aria-label="${esc(t[0])}${rk?`, ${r} of ${t[3]}`:st?`, step ${st}`:""}"><span class="ti">${esc(initials(t[0]))}</span>${icon(t[5])}<b>${rk?r+"/"+t[3]:st||""}</b></div>`}).join("");
+    return `<section class="ttree"><h5><span class="tn">${icon(tr.i)}${esc(tr.n)}</span>${rk?`<span>${pts}</span>`:""}</h5><div class="tgrid">${arrows}${cells}</div></section>`}).join("")}</div>`;
 }
 const ptsOf=key=>TBUILD[key]?TBUILD[key].map(r=>[...r].reduce((a,b)=>a+ +b,0)).join(" / "):"";
 const lvOrder=t=>{const o={};t.forEach((x,i)=>{const n=x.replace(/\s*\(.*\)\s*$/,"").trim();if(!o[n])o[n]=i+1});return o};
@@ -310,7 +312,6 @@ document.addEventListener("pointerdown",e=>{lastPtr=e.pointerType||"mouse"},true
 document.addEventListener("mouseover",e=>{if(lastPtr==="touch")return;const tl=e.target.closest&&e.target.closest(".tal");if(tl){if(tl!==tipEl){mx=e.clientX;my=e.clientY;showTal(tl)}return}const a=e.target.closest&&e.target.closest("a.it[data-id]");if(a&&a!==tipEl){mx=e.clientX;my=e.clientY;showTip(a)}});
 document.addEventListener("mousemove",e=>{if(tipEl&&lastPtr!=="touch"){mx=e.clientX;my=e.clientY;placeTip()}});
 document.addEventListener("mouseout",e=>{if(tipEl&&lastPtr!=="touch"&&e.target.closest&&e.target.closest("a.it,.tal")===tipEl&&!tipEl.contains(e.relatedTarget))hideTip()});
-document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.closest&&t.closest(".tal"))t.remove()},true);
 document.addEventListener("click",e=>{
   const tl=e.target.closest&&e.target.closest(".tal");
   if(tl){if(lastPtr==="touch"){const r=tl.getBoundingClientRect();mx=r.left;my=r.bottom;tipEl===tl?hideTip():showTal(tl)}return}
