@@ -180,6 +180,7 @@ $("#lb").addEventListener("click",e=>{if(e.target.id==="lb")close()});
 addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 $("#q").addEventListener("input",e=>{const q=e.target.value.trim();if(q.length<2){const v=e.target.value;show();$("#q").value=v;return}nav("");$("#view").innerHTML=search(q)});
 addEventListener("hashchange",show);
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add("anim")));
 addEventListener("claude:export",e=>e.detail.setRows("#view",D.flatMap(x=>x.b.map((b,i)=>{const R=roleNotes(x,i,b);return {Instance:x.name,Step:b[0],Boss:b[1],Where:b[2],Tank:R.tank.join(" "),Healer:R.heal.join(" "),DPS:R.dps.join(" ")}}))));
 show();
 }

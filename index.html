@@ -7,14 +7,18 @@
 <title>The WoW Forever Guide</title>
 <meta name="claude:search" content="The WoW Forever Guide: pick your class and spec and the site tailors itself. Annotated dungeon and raid route maps with boss notes for your role (tank, healer or DPS), a spec guide for all 27 specs with priorities, cooldowns and stats, pre-raid gear, gold farming by class, raid assignment sheets for Discord, and a keys tracker. header and accents in your class color, with class and spec pickers and a sidebar of instances.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f7f2ec,#16120e);--panel:light-dark(#ffffff,#211b15);--ink:light-dark(#21180f,#efe6dc);--mute:light-dark(#6b5d4f,#b3a594);--line:light-dark(#e6dccf,#3a3027);--war:#C69B6D;--red:#6e4a2a;--red2:light-dark(#7a4f27,#d9b38a);--ice:light-dark(#0e6f86,#7fd3e6);--gold:light-dark(#8a5a00,#f0c36a);--chip:light-dark(#f1e8dc,#2c241c)}
+@property --war{syntax:"<color>";inherits:true;initial-value:#C69B6D}@property --red{syntax:"<color>";inherits:true;initial-value:#6e4a2a}@property --onwar{syntax:"<color>";inherits:true;initial-value:#21180f}@property --red2{syntax:"<color>";inherits:true;initial-value:#7a4f27}@property --bg{syntax:"<color>";inherits:true;initial-value:#f7f2ec}@property --chip{syntax:"<color>";inherits:true;initial-value:#f1e8dc}@property --line{syntax:"<color>";inherits:true;initial-value:#e6dccf}
+:root.anim{transition:--war .8s ease,--red .8s ease,--onwar .8s ease,--red2 .8s ease,--bg .8s ease,--chip .8s ease,--line .8s ease}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:17px/1.5 Carlito,Calibri,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Carlito,Calibri,"Segoe UI",sans-serif;font-weight:700;line-height:1.1;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:"cv11","ss03";-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-weight:700;letter-spacing:-.022em;line-height:1.15;margin:0}
+header h1{font-weight:800;letter-spacing:-.03em}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ice);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -27,7 +31,7 @@ header{background:var(--war);color:var(--onwar,#21180f);border-bottom:4px solid 
 .top{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 header h1{font-size:clamp(32px,4.6vw,46px)}
 header p{margin:4px 0 0;font-size:16px}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:end;width:min(640px,100%)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:end;width:min(720px,100%)}
 .ctl label{display:grid;gap:2px;font-size:13px;font-weight:700;color:var(--onwar,#21180f)}
 .ctl select{height:44px;border-radius:10px;border:2px solid var(--red);background:#fff;color:#21180f;padding:0 8px;font-size:16px;min-width:130px}
 #q{flex:1;min-width:200px;height:44px;border-radius:10px;border:2px solid var(--red);padding:0 14px;background:#fff;color:#1b1a1e;font-size:16px}
@@ -180,7 +184,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--red2);font-weight:700;
 <div id="lb" role="dialog" aria-label="Route map, full size"><button id="lbx" type="button">Close</button><img id="lbi" alt=""></div>
 <footer>Boss notes and spec guides are condensed from community guides and dungeon walkthroughs as of mid-December 2026. Forever raids are still being hotfixed, so numbers and timings can shift. Route maps are drawn on your own DungeonJournal screenshots. A "?" means I identified that boss from its icon, so check it in game.</footer>
 
-<script src="data.js?v=b0b223ba"></script>
-<script src="app.js?v=b0b223ba"></script>
+<script src="data.js?v=ffa90f3b"></script>
+<script src="app.js?v=ffa90f3b"></script>
 </body>
 </html>
