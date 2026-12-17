@@ -5,7 +5,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch
 const ROLE={tank:"Tank",heal:"Healer",dps:"DPS"};
 let prof=store.get("wf-profile")||{c:"Warrior",s:"Protection"};
 const sp=()=>SPECS.find(x=>x.c===prof.c&&x.s===prof.s)||SPECS[0];
-const V={spec:{id:"spec",g:"Your spec"},gear:{id:"gear",g:"Your spec",name:"Pre-raid gear"},gold:{id:"gold",g:"Your spec",name:"Gold farming"},builds:{id:"builds",g:"Your spec",name:"Talent builds"},consumes:{id:"consumes",g:"Your spec",name:"Enchants & consumables"},assignments:{id:"assignments",g:"Group tools",name:"Raid assignments"},keys:{id:"keys",g:"Group tools",name:"Keys & attunements"}};
+const V={spec:{id:"spec",g:"Your spec"},gear:{id:"gear",g:"Your spec",name:"Pre-raid gear"},gold:{id:"gold",g:"Your spec",name:"Gold farming"},builds:{id:"builds",g:"Your spec",name:"Talent builds"},consumes:{id:"consumes",g:"Your spec",name:"Enchants & consumables"},bis:{id:"bis",g:"Your spec",name:"BiS with raid loot"},assignments:{id:"assignments",g:"Group tools",name:"Raid assignments"},keys:{id:"keys",g:"Group tools",name:"Keys & attunements"}};
 const specName=()=>`${sp().s} ${sp().c}`;
 const roleLabel=s=>s.r==="dps"?s.k:ROLE[s.r];
 
@@ -26,7 +26,7 @@ function pickers(){
   $("#who").textContent=`${specName()} · ${roleLabel(sp())}`;
 }
 const WH="https://www.wowhead.com/forever/",whs=n=>WH+"search?q="+encodeURIComponent(n);
-const itemA=(n,id,q)=>`<a class="it q${q||0}" href="${id?WH+"item="+id:whs(n)}" target="_blank" rel="noopener">${esc(n)}</a>`;
+const itemA=(n,id,q)=>`<a class="it q${q||0}" href="${id?WH+"item="+id:whs(n)}" ${id?`data-id="${id}"`:""} target="_blank" rel="noopener">${esc(n)}</a>`;
 const itemN=n=>{const r=IL[n];return itemA(n,r&&r[0],r?r[1]:3)};
 const questA=n=>{const c=n.replace(/ \((new|left\/right)\)$/,""),id=QL[c]||QL[n];return `<a class="ql" href="${id?WH+"quest="+id:whs(c)}" target="_blank" rel="noopener">${esc(n)}</a>`};
 const linkList=(t,f)=>t.split(/( and | or |, | \/ | → )/).map((p,i)=>i%2?esc(p):(/^(one-hander|shield|a shield)$/i.test(p.trim())?esc(p):f(p.trim()))).join("");
@@ -50,7 +50,7 @@ function nav(cur){
   const a=(id,name,small="")=>`<a href="#${id}" ${id===cur?'aria-current="page"':""}>${esc(name)}<small>${small}</small></a>`;
   $("#nav").innerHTML=a("home","Home")+
     grp("Dungeons")+grp("Raids")+
-    `<h4>Your spec</h4>`+a("spec",specName()+" guide")+a("builds","Talent builds")+a("consumes","Enchants & consumables")+a("gear","Pre-raid gear")+a("gold","Gold farming")+
+    `<h4>Your spec</h4>`+a("spec",specName()+" guide")+a("builds","Talent builds")+a("consumes","Enchants & consumables")+a("gear","Pre-raid gear")+a("bis","BiS with raid loot")+a("gold","Gold farming")+
     `<h4>Group tools</h4>`+a("assignments","Raid assignments")+a("keys","Keys & attunements");
 }
 
@@ -60,7 +60,7 @@ function home(){
   const last=store.get("tc-last"),lx=D.find(x=>x.id===last);
   return `<div class="home">
   <section class="you"><div><b>You're set up as ${esc(specName())}</b><span>${esc(roleLabel(s))}</span></div><p>Boss notes, gear and gold tips follow your spec. Change it any time with the class and spec boxes at the top.</p>
-  <div class="tiles"><a href="#spec">${esc(s.s)} guide</a><a href="#builds">Talent builds</a><a href="#consumes">Enchants &amp; consumables</a><a href="#gear">Pre-raid gear</a><a href="#gold">Gold farming</a></div></section>
+  <div class="tiles"><a href="#spec">${esc(s.s)} guide</a><a href="#builds">Talent builds</a><a href="#consumes">Enchants &amp; consumables</a><a href="#gear">Pre-raid gear</a><a href="#bis">BiS with raid loot</a><a href="#gold">Gold farming</a></div></section>
   ${lx?`<p class="note" style="margin:0 0 10px">Last opened: <a href="#${lx.id}">${esc(lx.name)}</a></p>`:""}
   <h2>Dungeons</h2><div class="grid">${D.filter(x=>x.g==="Dungeons").map(card).join("")}</div>
   <h2>Raids</h2><div class="grid">${D.filter(x=>x.g==="Raids").map(x=>x.img?card(x):`<a class="card plain" href="#${x.id}"><b>${esc(x.name)}</b><br><small>${esc(x.meta)} · phase notes</small></a>`).join("")}</div>
@@ -210,11 +210,97 @@ function search(q){
   return `<div class="hd"><h2>Results</h2><span class="meta">${hits.length} match${hits.length===1?"":"es"} for "${esc(q)}"</span></div><div class="res">${hits.map((h,i)=>h.spec?`<a href="#spec" data-pick="${esc(h.spec.c)}|${esc(h.spec.s)}"><b>${esc(h.n)}</b><br><small>${esc(h.t)} · switches your spec</small></a>`:`<a href="#${h.h}"><b>${esc(h.n)}</b><br><small>${esc(h.t)}</small></a>`).join("")||"<p>Nothing found. Try a boss like Rattlegore or a spec like Holy Priest.</p>"}</div>`;
 }
 
+// ---- BiS with raid loot ----
+const STYPE=[["raid",/Hyjal Summit|Barrow Deeps|Onyxia|Raid (drop|token)|Dreambound/,"Raid"],["craft",/working|smithing|Tailoring|Enchanting|Engineering|Alchemy/,"Crafted"],["pvp",/PvP/,"PvP"],["rep",/Exalted|Revered|Honored|League of Arathor/,"Reputation"],["vendor",/Pix Xizzix|Darkmoon/,"Vendor"],["quest",/Quest|questline/,"Quest"],["world",/World drop/,"World drop"],["dungeon",/./,"Dungeon"]];
+const stype=src=>STYPE.find(t=>t[1].test(src));
+const qOf=(id,n,src)=>{const L=LIX[id];if(L)return L.q;const r=IL[n];if(r)return r[1];return stype(src)[0]==="raid"?4:3};
+function bisRows(list,key,own,pre){
+  return list.map((it,i)=>{const [sl,n,id,src]=it,t=stype(src),k=pre+i,tok=/token/.test(src);
+    return `<tr class="b-${t[0]}${own[k]?" own":""}"><th scope="row">${esc(sl)}</th><td><label class="bk"><input type="checkbox" data-bis="${k}" data-key="${esc(key)}" ${own[k]?"checked":""} aria-label="I have ${esc(n)}"> ${itemA(n,id,qOf(id,n,src))}</label></td><td><span class="st st-${t[0]}">${tok?"Raid token":t[2]}</span> <small>${srcH(src.replace(/ \(token\)$/,""))}</small></td></tr>`}).join("")}
+function bisView(){
+  const s=sp(),k=s.c+"|"+s.s,B=BIS[k];if(!B)return "<p>No list for this spec yet.</p>";
+  const key="tc-bis-"+k,own=store.get(key)||{},f=store.get("tc-bisf")||"all";
+  const nRaid=B.i.filter(x=>stype(x[3])[0]==="raid").length,have=Object.values(own).filter(Boolean).length;
+  const fbtn=(v,l)=>`<button type="button" class="btn ${f===v?"on":""}" data-bisf="${v}" aria-pressed="${f===v}">${l}</button>`;
+  const head=`<thead><tr><th>Slot</th><th>Item</th><th>Where from</th></tr></thead>`;
+  const from=B.from&&BIS[B.from];
+  return `<div class="hd"><h2>BiS with raid loot · ${esc(specName())}</h2><span class="meta">${nRaid} of ${B.i.length} slots from raids · you have <b id="bisc">${have}</b></span></div>
+  ${B.pre?`<p class="note warnb">Wowhead hasn't posted raid picks for ${esc(specName())} yet, so this list is still the pre-raid best. Raid drops to chase are below it.</p>`:`<p class="note" style="margin:0 0 10px">The best item for each slot now that Onyxia's Lair, Barrow Deeps and Hyjal Summit are open. Tick what you own. Hover an item (or tap it on a phone) to see its tooltip.</p>`}
+  <div class="fac facs" role="group" aria-label="Filter">${fbtn("all","All slots")}${fbtn("raid","Raid only")}${fbtn("noraid","Outside raids")}</div>
+  <div class="scroll"><table class="as bis f-${f}">${head}<tbody>${bisRows(B.i,key,own,"")}</tbody></table></div>
+  ${from&&B.up.length?`<section class="sec"><h3>Raid drops to chase</h3><p class="note" style="margin:0 0 8px">${B.from.split("|")[0]===s.c?`From Wowhead's ${esc(B.from.split("|").reverse().join(" "))} raid list, which uses your class's tier set and the same stats.`:`From Wowhead's ${esc(B.from.split("|").reverse().join(" "))} raid list, the closest finished list for your armor and stats. Tier tokens and weapons are left out, so check each tooltip before you roll.`}</p>
+  <div class="scroll"><table class="as bis">${head}<tbody>${bisRows(B.up,key,own,"u")}</tbody></table></div></section>`:""}
+  <p class="note">Source: <a href="${B.url}" target="_blank" rel="noopener">Wowhead's ${esc(specName())} BiS guide</a>, updated ${esc(B.u)}. Some boss sources are still unconfirmed in Forever's data, so those just say the raid. Your pre-raid checklist is on <a href="#gear">Pre-raid gear</a>.</p>`;
+}
+
+// ---- Item tooltips ----
+const LIX={};
+for(const [inst,bl] of Object.entries(LOOT)){const x=D.find(z=>z.id===inst);for(const [boss,items] of bl)for(const [id,n,sl,q] of items)if(!LIX[id])LIX[id]={n,s:sl,q,src:boss+(x&&x.name!==boss?", "+x.name:"")}}
+const BISBY={},BSLOT={};for(const [k,b] of Object.entries(BIS)){for(const it of [...b.i,...(b.up||[])])BSLOT[it[2]]=BSLOT[it[2]]||it[0];const n=k.split("|").reverse().join(" ");for(const it of b.i)(BISBY[it[2]]=BISBY[it[2]]||[]).includes(n)||BISBY[it[2]].push(n)}
+const tip=document.createElement("div");tip.id="tip";tip.setAttribute("role","tooltip");document.body.appendChild(tip);
+const TT=new Map();let whOK=true,tipEl=null,lastPtr="mouse",mx=0,my=0;
+function cleanTip(html){
+  const d=new DOMParser().parseFromString(html,"text/html");
+  d.body.querySelectorAll("script,style,iframe,object,embed,link,meta,img,svg,form,input,button,video,audio,source,base,template").forEach(e=>e.remove());
+  d.body.querySelectorAll("a").forEach(a=>{const sp=document.createElement("span");sp.className=a.className;sp.append(...a.childNodes);a.replaceWith(sp)});
+  d.body.querySelectorAll("*").forEach(e=>{for(const at of [...e.attributes])if(at.name!=="class")e.removeAttribute(at.name)});
+  return d.body.innerHTML;
+}
+function fetchTip(id){
+  if(TT.has(id))return TT.get(id);if(!whOK)return Promise.resolve(null);
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);
+  const p=fetch(`https://nether.wowhead.com/forever/tooltip/item/${id}`,{signal:ac.signal}).then(r=>r.ok?r.json():null)
+    .then(j=>j&&j.tooltip?{h:cleanTip(j.tooltip),icon:/^[a-z0-9_]+$/i.test(j.icon||"")?j.icon:"",q:+j.quality}:null)
+    .catch(()=>{whOK=false;return null}).finally(()=>clearTimeout(to));
+  TT.set(id,p);return p;
+}
+function tipExtra(id){
+  const L=LIX[id],b=BISBY[id];
+  return (L?`<div class="ttx">Drops from ${esc(L.src)}</div>`:"")+(b?`<div class="ttx ttb">BiS for ${esc(b.slice(0,3).join(", "))}${b.length>3?` and ${b.length-3} more`:""}</div>`:"")+(lastPtr==="touch"?`<div class="ttx tth">Tap again to open on Wowhead</div>`:"");
+}
+function tipLocal(id,a){
+  const L=LIX[id],T=TIPS[id],q=(a.className.match(/\bq(\d)\b/)||[])[1]||3;
+  let h=`<div class="ttn q${q}">${esc(a.textContent)}</div>`;
+  if(T)h+=T[2].map(l=>Array.isArray(l)?`<div class="ttr"><span>${esc(l[0])}</span><span>${esc(l[1]||"")}</span></div>`:`<div${/^\|cff1eff00/i.test(l)?' class="q2"':""}>${esc(l.replace(/\|c[0-9a-f]{8}|\|r/gi,""))}</div>`).join("");
+  else if(L)h+=`<div>${esc(L.s)}</div>`;else if(BSLOT[id])h+=`<div>${esc(BSLOT[id])}</div>`;
+  return h;
+}
+function placeTip(){
+  const r=tip.getBoundingClientRect(),W=innerWidth,H=innerHeight;let x=mx+16,y=my+18;
+  if(x+r.width>W-8)x=Math.max(8,mx-r.width-16);if(y+r.height>H-8)y=Math.max(8,my-r.height-14);
+  tip.style.left=x+"px";tip.style.top=y+"px";
+}
+function showTip(a){
+  const id=+a.dataset.id;tipEl=a;
+  tip.innerHTML=tipLocal(id,a)+tipExtra(id)+(whOK?`<div class="ttx ttl">Loading stats…</div>`:`<div class="ttx ttl">Full stats on Wowhead</div>`);
+  tip.classList.add("on");placeTip();
+  fetchTip(id).then(r=>{if(tipEl!==a)return;
+    if(r){tip.innerHTML=`<div class="ttw">${r.icon?`<img class="tic" src="https://wow.zamimg.com/images/wow/icons/medium/${r.icon}.jpg" alt="">`:""}<div class="ttwh">${r.h}</div></div>`+tipExtra(id);
+      const im=tip.querySelector(".tic");if(im)im.addEventListener("error",()=>im.remove());
+      if(r.q>=0&&r.q<=5)a.className=a.className.replace(/\bq\d\b/,"q"+r.q);}
+    else{const l=tip.querySelector(".ttl");if(l)l.textContent="Full stats on Wowhead"}
+    placeTip()});
+}
+function hideTip(){tipEl=null;tip.classList.remove("on")}
+document.addEventListener("pointerdown",e=>{lastPtr=e.pointerType||"mouse"},true);
+document.addEventListener("mouseover",e=>{if(lastPtr==="touch")return;const a=e.target.closest&&e.target.closest("a.it[data-id]");if(a&&a!==tipEl){mx=e.clientX;my=e.clientY;showTip(a)}});
+document.addEventListener("mousemove",e=>{if(tipEl&&lastPtr!=="touch"){mx=e.clientX;my=e.clientY;placeTip()}});
+document.addEventListener("mouseout",e=>{if(tipEl&&lastPtr!=="touch"&&e.target.closest&&e.target.closest("a.it")===tipEl&&!tipEl.contains(e.relatedTarget))hideTip()});
+document.addEventListener("click",e=>{
+  const a=e.target.closest&&e.target.closest("a.it[data-id]");
+  if(lastPtr==="touch"&&a){if(tipEl!==a){e.preventDefault();const r=a.getBoundingClientRect();mx=r.left;my=r.bottom;showTip(a)}else hideTip();return}
+  if(tipEl&&!a)hideTip();
+},true);
+document.addEventListener("focusin",e=>{const a=e.target.closest&&e.target.closest("a.it[data-id]");if(a&&lastPtr!=="touch"){const r=a.getBoundingClientRect();mx=r.left;my=r.bottom;showTip(a)}});
+document.addEventListener("focusout",e=>{if(e.target===tipEl&&lastPtr!=="touch")hideTip()});
+addEventListener("scroll",()=>{if(tipEl&&lastPtr==="touch")hideTip()},{passive:true});
+addEventListener("keydown",e=>{if(e.key==="Escape")hideTip()});
+
 function show(){
   const id=(location.hash||"#home").slice(1);
   const x=D.find(z=>z.id===id),v=V[id];
   pickers();nav(x?x.id:v?id:"home");
-  $("#view").innerHTML=x?inst(x):id==="spec"?specView():id==="gear"?gearView():id==="gold"?goldView():id==="builds"?buildsView():id==="consumes"?consumesView():id==="assignments"?assign():id==="keys"?keys():home();
+  $("#view").innerHTML=x?inst(x):id==="spec"?specView():id==="gear"?gearView():id==="gold"?goldView():id==="builds"?buildsView():id==="consumes"?consumesView():id==="bis"?bisView():id==="assignments"?assign():id==="keys"?keys():home();
   if(x)store.set("tc-last",x.id);
   $("#q").value="";
 }
@@ -225,6 +311,7 @@ $("#view").addEventListener("change",e=>{
   const t=e.target;
   if(t.matches('input[type=checkbox][data-i]')){const id=(location.hash||"").slice(1),x=D.find(z=>z.id===id);if(!x)return;let d=store.get("tc-done-"+id)||[];const i=+t.dataset.i;d=t.checked?[...new Set([...d,i])]:d.filter(v=>v!==i);store.set("tc-done-"+id,d);t.closest(".boss").classList.toggle("done",t.checked);const n=x.b.filter(b=>b[5]!=="step").length,k=x.b.filter((b,j)=>d.includes(j)&&b[5]!=="step").length;$("#prog").textContent=`${k} of ${n} done`}
   if(t.dataset.g){const o=store.get("tc-gear")||{};o[t.dataset.g]=t.checked;store.set("tc-gear",o)}
+  if(t.dataset.bis){const o=store.get(t.dataset.key)||{};o[t.dataset.bis]=t.checked;store.set(t.dataset.key,o);const c=$("#bisc");if(c)c.textContent=Object.values(o).filter(Boolean).length;t.closest("tr").classList.toggle("own",t.checked)}
   if(t.dataset.g2){const o=store.get(t.dataset.key)||{};o[t.dataset.g2]=t.checked;store.set(t.dataset.key,o)}
   if(t.dataset.k){const o=store.get("tc-keys")||{};o[t.dataset.k]=t.checked;store.set("tc-keys",o);t.closest(".boss").classList.toggle("done",t.checked);t.closest(".boss").querySelector(".num").textContent=t.checked?"✓":"·";const n=KEYS.filter(x=>o[x[0]]).length;$("#kc").textContent=`${n} of ${KEYS.length} done`;$("#kbar").style.width=Math.round(n/KEYS.length*100)+"%"}
   if(t.id==="watchers"){const o=store.get("tc-keys")||{};o._rep=t.value;store.set("tc-keys",o)}
@@ -235,6 +322,7 @@ $("#view").addEventListener("input",e=>{
   store.set("tc-assign",a);
 });
 $("#view").addEventListener("click",async e=>{
+  const bf=e.target.closest("[data-bisf]");if(bf){store.set("tc-bisf",bf.dataset.bisf);show();return}
   const fb=e.target.closest("[data-fac]");if(fb){store.set("tc-fac",fb.dataset.fac);show();return}
   if(e.target.closest("#reset")){store.set("tc-done-"+location.hash.slice(1),[]);show();return}
   const pk=e.target.closest("[data-pick]");if(pk){const [c,s]=pk.dataset.pick.split("|");prof={c,s};store.set("wf-profile",prof);if(pk.tagName==="BUTTON")show()}
