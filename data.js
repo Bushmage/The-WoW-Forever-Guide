@@ -117,7 +117,7 @@ b:[
 ["12","Nythus the Dreambound","Rootspire.",[],["Unstable Dream gives haste and mana regen, but everyone takes 15% more damage. Kill the brambles. Few tank notes are out yet."]],
 ["13","The Wild King","Rootspire.",["Final?"],["In Wild Form he casts Chain Lightning on the main tank and it jumps, so stay well away from the raid. A Grounding Totem can eat a cast.","Stay out of Assimilation pools. Save cooldowns for Wild Form.","Guides disagree on whether he or Nythus is the last boss."],"end"]
 ]},
-{id:"onyxias-lair",g:"Raids",name:"Onyxia's Lair",meta:"40 players · Dustwallow Marsh",
+{id:"onyxias-lair",g:"Raids",name:"Onyxia's Lair",meta:"40 players · Dustwallow Marsh",img:"img/onyxia.webp",
 facts:["Needs the Drakefire Amulet","Forever change: <b>she can be taunted</b> and has no fire immunity","Bring 2–3 tanks: one for her, one or two for whelps"],
 b:[
 ["P1","Phase 1 (100–65%)","Ground phase.",["Back to wall"],["Run in, turn her away, and drag her to the back wall. Everyone else stands at her sides.","Knock Away cuts your threat by 25%. The wall stops the knockback but not the threat loss, so ask DPS to hold back early."],"step"],
