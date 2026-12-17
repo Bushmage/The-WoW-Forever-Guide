@@ -26,7 +26,13 @@ function pickers(){
   $("#who").textContent=`${specName()} · ${roleLabel(sp())}`;
 }
 const WH="https://www.wowhead.com/forever/",whs=n=>WH+"search?q="+encodeURIComponent(n);
-const itemA=(n,id,q)=>`<a class="it q${q||0}" href="${id?WH+"item="+id:whs(n)}" ${id?`data-id="${id}"`:""} target="_blank" rel="noopener">${esc(n)}</a>`;
+const IIW=30,IIH=Math.ceil(IICN/IIW);
+const iiAt=i=>`<i class="ii" aria-hidden="true" style="background-position:${(i%IIW)/(IIW-1)*100}% ${Math.floor(i/IIW)/(IIH-1)*100}%"></i>`;
+const iIcon=id=>{const i=IIX[id];return i==null?"":iiAt(i)};
+const itemA=(n,id,q)=>`<a class="it q${q||0}" href="${id?WH+"item="+id:whs(n)}" ${id?`data-id="${id}"`:""} target="_blank" rel="noopener">${iIcon(id)}${esc(n)}</a>`;
+const CNAMES=Object.keys(CONS).sort((a,b)=>b.length-a.length);
+const CRE=new RegExp("("+CNAMES.map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","g");
+const linkCons=t=>t.split(CRE).map((p,i)=>i%2?itemA(p,CONS[p][0],CONS[p][1]):esc(p)).join("");
 const itemN=n=>{const r=IL[n];return itemA(n,r&&r[0],r?r[1]:3)};
 const questA=n=>{const c=n.replace(/ \((new|left\/right)\)$/,""),id=QL[c]||QL[n];return `<a class="ql" href="${id?WH+"quest="+id:whs(c)}" target="_blank" rel="noopener">${esc(n)}</a>`};
 const linkList=(t,f)=>t.split(/( and | or |, | \/ | → )/).map((p,i)=>i%2?esc(p):(/^(one-hander|shield|a shield)$/i.test(p.trim())?esc(p):f(p.trim()))).join("");
@@ -178,7 +184,7 @@ function buildsView(){
 function consumesView(){
   const s=sp(),e=ENCH[s.c+"|"+s.s];if(!e)return "<p>No data for this spec yet.</p>";
   const [kid,sl]=e,K=KIT[kid];
-  const row=(a,b)=>b?`<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`:"";
+  const row=(a,b)=>{if(!b)return "";const l=linkCons(b);return `<tr><th scope="row">${esc(a)}</th><td>${l.includes('class="it')?l:`<span class="en">${iiAt(IIX.ench)}${l}</span>`}</td></tr>`};
   const ench=row("Head & legs (arcanum)",K.head)+row("Shoulders",K.shoulder)+row("Necklace (new in Forever)",K.neck)+Object.entries(sl).map(([k,v])=>row(k,v)).join("");
   const cons=row("Flask",K.flask)+row("Elixirs",K.elix)+row("Food",K.food)+row("Weapon oil / stone",K.weapon)+row("Potions",K.pot);
   return `<div class="hd"><h2>${esc(specName())}: enchants &amp; consumables</h2><span class="meta">${esc(roleLabel(s))}</span></div>

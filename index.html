@@ -79,11 +79,25 @@ header p{margin:4px 0 0;font-size:16px}
 .ctl label{display:grid;gap:2px;font-size:13px;font-weight:700;color:var(--onwar,#21180f)}
 .ctl select{height:44px;border-radius:10px;border:2px solid var(--red);background:#fff;color:#21180f;padding:0 8px;font-size:16px;min-width:130px}
 #q{flex:1;min-width:200px;height:44px;border-radius:10px;border:2px solid var(--red);padding:0 14px;background:#fff;color:#1b1a1e;font-size:16px}
+
+@font-face{font-family:Cinzel;font-weight:700;font-display:swap;src:url(fonts/cinzel-700.woff2) format("woff2")}
+@font-face{font-family:Cinzel;font-weight:900;font-display:swap;src:url(fonts/cinzel-900.woff2) format("woff2")}
+header h1.logo{font-family:Cinzel,"Trajan Pro",Georgia,serif;letter-spacing:0;line-height:1;display:inline-grid;justify-items:center;gap:3px;margin:0 0 8px;padding:10px 28px 11px;
+ background:radial-gradient(130% 160% at 50% -10%,#45311c 0%,#21170e 55%,#140d07 100%);border:2px solid #b8862f;border-radius:12px;
+ box-shadow:inset 0 0 0 3px #140d07,inset 0 0 0 4px rgba(232,185,49,.45),inset 0 10px 24px rgba(255,200,90,.08),0 6px 18px rgba(0,0,0,.35)}
+.logo .l1,.logo .l3{font-weight:700;font-size:13px;letter-spacing:.42em;text-transform:uppercase;color:#e9c46b;padding-left:.42em;text-shadow:0 1px 0 #000}
+.logo .l3{display:flex;align-items:center;gap:10px;width:100%}
+.logo .l3::before,.logo .l3::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,#c9952f 30%,#f3d27a 50%,#c9952f 70%,transparent)}
+.logo .l3::before{margin-right:.2em}
+.logo .l2{font-weight:900;font-size:clamp(30px,4.4vw,48px);letter-spacing:.015em;white-space:nowrap;
+ background:linear-gradient(180deg,#fff7d6 0%,#ffdf7e 30%,#e3a531 48%,#8c5512 56%,#c9861f 70%,#f6cd62 88%,#fff0b3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+ -webkit-text-stroke:.6px #3b2106;filter:drop-shadow(0 2px 0 #1a0e03) drop-shadow(0 0 12px rgba(255,186,64,.28))}
+@media (max-width:480px){header h1.logo{padding:9px 16px 10px;width:100%}.logo .l2{font-size:clamp(24px,8.4vw,34px)}}
 </style>
 <header>
   <div class="top">
     <div>
-      <h1>The WoW Forever Guide</h1>
+      <h1 class="logo"><span class="l1">The</span> <span class="l2">WoW Forever</span> <span class="l3">Guide</span></h1>
       <p>Routes, boss notes, spec guides, gear and gold. Playing as <b id="who"></b>.</p>
     </div>
     <div class="ctl">
@@ -248,7 +262,10 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--red2);font-weight:700;
 table.as.qt{min-width:640px;table-layout:fixed}.qt td{font-size:14px}.qt th:nth-child(1){width:22%}.qt th:nth-child(2){width:13%}.qt th:nth-child(3){width:21%}.qt th:nth-child(4){width:24%}.fac{display:flex;gap:6px}.fac .btn.on{background:var(--red);color:#fff;border-color:var(--red)}
 .kv{width:100%;border-collapse:collapse}.kv th{text-align:left;vertical-align:top;font-size:14px;color:var(--mute);font-weight:600;padding:7px 10px 7px 0;width:38%;border-bottom:1px solid var(--line)}.kv td{padding:7px 0;border-bottom:1px solid var(--line)}
 .ec{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}.ec .sec{margin:0}
-a.it,a.ql{text-decoration:none;font-weight:700}a.it:hover,a.ql:hover{text-decoration:underline}
+a.it,a.ql{text-decoration:none;font-weight:700}
+.ii{display:inline-block;width:18px;height:18px;vertical-align:-4px;margin-right:5px;border-radius:3px;background:url(item-icons.jpg?v=629c02f1) no-repeat;background-size:3000% 3000%;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+a.it .ii{text-decoration:none}a.it:hover .ii{filter:brightness(1.15)}
+.en .ii{margin-right:6px}a.it:hover,a.ql:hover{text-decoration:underline}
 .q4{color:light-dark(#8a2bc7,#c07ef7)}.q3{color:light-dark(#0061bf,#58a9ff)}.q2{color:light-dark(#1a7f1a,#4ccf4c)}.q1,.q0{color:var(--ink)}a.ql{color:light-dark(#8a5a00,#f0c36a)}
 .loot{margin:6px 0 4px;padding:0;list-style:none;columns:2 260px;column-gap:20px}.loot li{break-inside:avoid;padding:3px 0;font-size:15px}.loot small{color:var(--mute);font-size:13px}
 .lb{margin:8px 0 0;font-weight:700;font-size:14px;color:var(--mute)}.lootx details{margin:6px 0}.lootx .lt>summary{color:var(--ink)}
@@ -259,7 +276,7 @@ a.it,a.ql{text-decoration:none;font-weight:700}a.it:hover,a.ql:hover{text-decora
 <div id="lb" role="dialog" aria-label="Route map, full size"><button id="lbx" type="button">Close</button><img id="lbi" alt=""></div>
 <footer>Boss notes and spec guides are condensed from community guides and dungeon walkthroughs as of mid-December 2026. Forever raids are still being hotfixed, so numbers and timings can shift. Route maps are drawn on your own DungeonJournal screenshots. A "?" means I identified that boss from its icon, so check it in game.</footer>
 
-<script src="data.js?v=0449f97e"></script>
-<script src="app.js?v=0449f97e"></script>
+<script src="data.js?v=00ef0508"></script>
+<script src="app.js?v=00ef0508"></script>
 </body>
 </html>
