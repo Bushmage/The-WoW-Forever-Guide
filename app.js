@@ -5,7 +5,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch
 const ROLE={tank:"Tank",heal:"Healer",dps:"DPS"};
 let prof=store.get("wf-profile")||{c:"Warrior",s:"Protection"};
 const sp=()=>SPECS.find(x=>x.c===prof.c&&x.s===prof.s)||SPECS[0];
-const V={spec:{id:"spec",g:"Your spec"},gear:{id:"gear",g:"Your spec",name:"Pre-raid gear"},gold:{id:"gold",g:"Your spec",name:"Gold farming"},assignments:{id:"assignments",g:"Group tools",name:"Raid assignments"},keys:{id:"keys",g:"Group tools",name:"Keys & attunements"}};
+const V={spec:{id:"spec",g:"Your spec"},gear:{id:"gear",g:"Your spec",name:"Pre-raid gear"},gold:{id:"gold",g:"Your spec",name:"Gold farming"},builds:{id:"builds",g:"Your spec",name:"Talent builds"},assignments:{id:"assignments",g:"Group tools",name:"Raid assignments"},keys:{id:"keys",g:"Group tools",name:"Keys & attunements"}};
 const specName=()=>`${sp().s} ${sp().c}`;
 const roleLabel=s=>s.r==="dps"?s.k:ROLE[s.r];
 
@@ -30,7 +30,7 @@ function nav(cur){
   $("#nav").innerHTML=a("home","Home")+
     `<h4>Dungeons</h4>`+D.filter(x=>x.g==="Dungeons").map(x=>a(x.id,x.name,x.b.length)).join("")+
     `<h4>Raids</h4>`+D.filter(x=>x.g==="Raids").map(x=>a(x.id,x.name,x.b.length)).join("")+
-    `<h4>Your spec</h4>`+a("spec",specName()+" guide")+a("gear","Pre-raid gear")+a("gold","Gold farming")+
+    `<h4>Your spec</h4>`+a("spec",specName()+" guide")+a("builds","Talent builds")+a("gear","Pre-raid gear")+a("gold","Gold farming")+
     `<h4>Group tools</h4>`+a("assignments","Raid assignments")+a("keys","Keys & attunements");
 }
 
@@ -40,7 +40,7 @@ function home(){
   const last=store.get("tc-last"),lx=D.find(x=>x.id===last);
   return `<div class="home">
   <section class="you"><div><b>You're set up as ${esc(specName())}</b><span>${esc(roleLabel(s))}</span></div><p>Boss notes, gear and gold tips follow your spec. Change it any time with the class and spec boxes at the top.</p>
-  <div class="tiles"><a href="#spec">${esc(s.s)} guide</a><a href="#gear">Pre-raid gear</a><a href="#gold">Gold farming</a></div></section>
+  <div class="tiles"><a href="#spec">${esc(s.s)} guide</a><a href="#builds">Talent builds</a><a href="#gear">Pre-raid gear</a><a href="#gold">Gold farming</a></div></section>
   ${lx?`<p class="note" style="margin:0 0 10px">Last opened: <a href="#${lx.id}">${esc(lx.name)}</a></p>`:""}
   <h2>Dungeons</h2><div class="grid">${D.filter(x=>x.g==="Dungeons").map(card).join("")}</div>
   <h2>Raids</h2><div class="grid">${D.filter(x=>x.g==="Raids").map(x=>x.img?card(x):`<a class="card plain" href="#${x.id}"><b>${esc(x.name)}</b><br><small>${esc(x.meta)} · phase notes</small></a>`).join("")}</div>
@@ -100,6 +100,23 @@ function gearView(){
   <div class="gear">${items.map((it,i)=>`<section class="gs"><h4>${esc(it[0])}</h4><label class="gi top"><input type="checkbox" id="g2-${i}" data-g2="${i}" data-key="${esc(key)}" ${own[i]?"checked":""}><span><b>${esc(it[1])}</b></span></label></section>`).join("")}</div>`;
 }
 
+function buildsView(){
+  const c=prof.c,B=BUILDS[c],role=sp().r,host=u=>u.includes("icy-veins")?"Icy Veins":"Rankedboost";
+  const list=t=>`<ul class="tl">${t.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  const src=u=>`<a class="src" href="${u}" target="_blank" rel="noopener">Full build on ${host(u)} ↗</a>`;
+  const pts=p=>p?`<span class="pts" title="${esc(TREES[c])}">${esc(p)}</span>`:"";
+  const raid=[...B.raid].sort((a,b)=>(b.r===role)-(a.r===role));
+  const card=(x)=>`<article class="bc ${x.r===role?"mine":""}"><div class="bhd"><b>${esc(x.s)}</b><span class="rl">${ROLE[x.r]}</span><span class="tier t${x.tier}">${x.tier} tier</span>${x.r===role?'<span class="you-tag">Your role</span>':""}</header>
+    <p class="bn">${esc(x.name)} ${pts(x.pts)}</p>${list(x.t)}${x.flex?`<p class="flex"><b>Flex:</b> ${esc(x.flex)}</p>`:""}${src(x.src)}</article>`;
+  const row=k=>{const b=BUILDS[k],r=b.raid.map(x=>`${x.s.replace(/ \(.*\)/,"")} <small>${ROLE[x.r]} · ${x.tier}</small>`).join("<br>");
+    return `<tr class="${k===c?"cur":""}"><th scope="row"><button type="button" class="lk" data-pick="${k}|${SPECS.find(s=>s.c===k).s}">${k}</button></th><td>${esc(b.lv.s)}</td><td>${r}</td><td>${esc(b.pvp.s)} <small>${b.pvp.tier}</small></td></tr>`};
+  return `<div class="hd"><h2>${esc(c)} talent builds</h2><span class="meta">Talent points shown as ${esc(TREES[c])}</span></div>
+  <section class="sec"><h3>Leveling: ${esc(B.lv.s)}</h3><p class="why">${esc(B.lv.why)}</p>${list(B.lv.t)}<p class="flex">${esc(B.lv.note)}</p>${src(B.lv.src)}</section>
+  <h3 class="bh">Raid</h3><div class="bgrid">${raid.map(card).join("")}</div>
+  <section class="sec"><h3>PvP: ${esc(B.pvp.s)} <span class="tier t${B.pvp.tier}">${B.pvp.tier} tier</span> ${pts(B.pvp.pts)}</h3><p class="why">${esc(B.pvp.play)}</p>${list(B.pvp.t)}${src(B.pvp.src)}</section>
+  <h3 class="bh">Every class at a glance</h3><div class="scroll"><table class="as bt2"><thead><tr><th>Class</th><th>Leveling</th><th>Raid (best per role)</th><th>PvP</th></tr></thead><tbody>${Object.keys(BUILDS).map(row).join("")}</tbody></table></div>
+  <p class="note">Sources: leveling picks from <a href="https://allthings.how/wow-forever-best-leveling-spec/" target="_blank" rel="noopener">allthings.how</a>; leveling and raid builds from <a href="https://www.icy-veins.com/wow-forever/talent-calculator" target="_blank" rel="noopener">Icy Veins</a>; raid tiers from Icy Veins' PvE tier lists (Dec 10, 2026); PvP builds and grades from <a href="https://rankedboost.com/world-of-warcraft/forever/build/" target="_blank" rel="noopener">Rankedboost</a> (Dec 13, 2026). Icy Veins mostly doesn't publish point totals, so open the link for the exact build. Click a class in the table to switch to it.</p>`;
+}
 function goldView(){
   const c=sp().c,list=c==="Warrior"?G:GOLDC[c]||[];
   const max=Math.max(...list.map(g=>g.gph));
@@ -146,7 +163,7 @@ function show(){
   const id=(location.hash||"#home").slice(1);
   const x=D.find(z=>z.id===id),v=V[id];
   pickers();nav(x?x.id:v?id:"home");
-  $("#view").innerHTML=x?inst(x):id==="spec"?specView():id==="gear"?gearView():id==="gold"?goldView():id==="assignments"?assign():id==="keys"?keys():home();
+  $("#view").innerHTML=x?inst(x):id==="spec"?specView():id==="gear"?gearView():id==="gold"?goldView():id==="builds"?buildsView():id==="assignments"?assign():id==="keys"?keys():home();
   if(x)store.set("tc-last",x.id);
   $("#q").value="";
 }
@@ -168,7 +185,7 @@ $("#view").addEventListener("input",e=>{
 });
 $("#view").addEventListener("click",async e=>{
   if(e.target.closest("#reset")){store.set("tc-done-"+location.hash.slice(1),[]);show();return}
-  const pk=e.target.closest("[data-pick]");if(pk){const [c,s]=pk.dataset.pick.split("|");prof={c,s};store.set("wf-profile",prof)}
+  const pk=e.target.closest("[data-pick]");if(pk){const [c,s]=pk.dataset.pick.split("|");prof={c,s};store.set("wf-profile",prof);if(pk.tagName==="BUTTON")show()}
   const m=e.target.closest(".map");if(m){$("#lbi").src=m.dataset.img;$("#lb").classList.add("on");$("#lbx").focus()}
   const c=e.target.closest("[data-copy]"),cl=e.target.closest("[data-clear]");
   if(c){const rid=c.dataset.copy,txt=discord(rid),msg=$("#msg-"+rid);try{await navigator.clipboard.writeText(txt);msg.textContent="Copied. Paste it into Discord."}catch(err){msg.innerHTML="";const ta=document.createElement("textarea");ta.className="fi";ta.rows=6;ta.value=txt;ta.readOnly=true;msg.append("Copy this:",ta);ta.select()}}

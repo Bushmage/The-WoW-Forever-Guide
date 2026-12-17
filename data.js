@@ -472,3 +472,80 @@ Mage:[{n:"Shaper's Terrace kite pulls",gph:30,r:"~30g/hr",w:"Shaper's Terrace, U
 Rogue:[{n:"Pickpocketing Blackrock Depths",gph:55,r:"~45–65g/hr",w:"Blackrock Depths",t:["Any spec","Low gear"],h:["Pickpocket your way through with almost no gear needed."]},{n:"Uldaman stealth boss route",gph:45,r:"~45g/hr",w:"Uldaman, Badlands",t:["Stealth"],h:["Stealth past trash and kill the bosses."]},{n:"Hearthglen pickpocketing and chests",gph:38,r:"~38g/hr",w:"Hearthglen, Western Plaguelands",t:["Subtlety / Combat","Mining"],h:["Stealth through, pickpocket the Scarlets, mine the nodes, check chest spots and switch layers."]}],
 Warlock:[{n:"Maraudon last bosses",gph:45,r:"~45g/hr",w:"Maraudon, Desolace",t:["Any spec","5 entries/hr"],h:["Voidwalker tanks while Drain Life keeps you up."]},{n:"Dire Maul East bosses",gph:50,r:"~50g/hr (player report)",w:"Dire Maul East, Feralas",t:["Solo"],h:["Runs on Hydrospawn and Alzzin."]},{n:"Devilsaur skinning",gph:29,r:"~29g/hr",w:"Un'Goro Crater",t:["Affliction / Destruction","Skinning"],h:["Tailoring pairs well: you farm Felcloth anyway, and summoning tips add gold."]}]
 };
+
+// Talent builds. Leveling pick per class: allthings.how (Nov 8, 2026). Leveling + raid builds: Icy Veins WoW Forever.
+// Raid spec ranks: Icy Veins PvE tier lists (Dec 10, 2026). PvP builds + grades: Rankedboost (Dec 13, 2026).
+const IV="https://www.icy-veins.com/wow-forever/",RB="https://rankedboost.com/world-of-warcraft/forever/build/";
+const TREES={Warrior:"Arms / Fury / Protection",Paladin:"Holy / Protection / Retribution",Priest:"Discipline / Holy / Shadow",Druid:"Balance / Feral / Restoration",Shaman:"Elemental / Enhancement / Restoration",Hunter:"Beast Mastery / Marksmanship / Survival",Mage:"Arcane / Fire / Frost",Rogue:"Assassination / Combat / Subtlety",Warlock:"Affliction / Demonology / Destruction"};
+const BUILDS={
+Warrior:{
+ lv:{s:"Arms",why:"Mortal Strike keeps Rage flowing between pulls, though you recover slowly after a bad fight.",
+  t:["Improved Rend (10–12)","Improved Overpower (15–16)","Spearing Strike (25)","Sweeping Strikes (30)","Bloodthrill (31–32)","Weaponmaster","Improved Slam (35–36)","Mortal Strike (40)","Reckless Swings (56)"],
+  note:"Tactical Mastery, Improved Charge, Improved Tactical Mastery and Anger Management fill the early gaps.",src:IV+"arms-warrior-leveling"},
+ raid:[
+  {s:"Fury",r:"dps",tier:"A",name:"Bloodthirst Dual Wield",pts:"18 / 33 / 0",t:["Furious Precision","Dual Wield Specialization","Flurry","Improved Whirlwind","Improved Overpower","Improved Tactical Mastery","Death Wish","Improved Berserker Rage"],flex:"Spearing Strike (Giants, Dragonkin, mounted targets) and Reckless Swings are optional.",src:IV+"fury-warrior-melee-dps-pve-spec-builds-talents"},
+  {s:"Protection",r:"tank",tier:"A",name:"Raid (defensive)",pts:"5 / 15 / 31",t:["Deflection","Anticipation","Improved Shield Wall","Shield Specialization","Master of Defense","Cruelty","Enrage","Lingering Rage"],flex:"Short on Rage? Move a Shield Wall point to Focused Rage, or Anticipation into Improved Thunder Clap and Improved Sunder Armor. Rarely needed in raids.",src:IV+"protection-warrior-tank-pve-spec-builds-talents"}],
+ pvp:{s:"Arms",tier:"B",pts:"34 / 17 / 0",t:["Mortal Strike","Improved Hamstring","Improved Overpower","Bloodthrill","Weaponmaster","Improved Tactical Mastery"],play:"Grind targets down: cut their healing and root them with Hamstring procs.",src:RB+"warrior/arms-pvp/"}},
+Paladin:{
+ lv:{s:"Retribution",why:"Holy Strike and Seal of Fury hit on every swing, but you have no interrupt or slow.",
+  t:["Deflection (over Benediction)","Improved Judgement","Conviction","Pursuit of Justice (~22)","Repentance (30)","Champion of the Light"],
+  note:"Use Seal of Command by default. Seal of Righteousness can win with lots of Spell Power or a fast weapon.",src:IV+"retribution-paladin-leveling"},
+ raid:[
+  {s:"Retribution",r:"dps",tier:"S",name:"Unsealed Wrath",t:["Unsealed Wrath","Improved Seals","Holy Conduit","Divine Intellect","Precision"],flex:"Already at the 8% Hit cap? Move Precision points to Reverence or Purifying Power. A Shockadin variant goes deeper into Holy for Holy Shock.",src:IV+"retribution-paladin-melee-dps-pve-spec-builds-talents"},
+  {s:"Protection",r:"tank",tier:"A",name:"Deep Protection",t:["Anticipation","Divine Intellect","Toughness","Sacred Duty","Benediction","Pursuit of Justice","Sacred Arbiter","Holy Conduit"],flex:"Spare points go into Divine Intellect, Toughness or Sacred Duty.",src:IV+"protection-paladin-tank-pve-spec-builds-talents"},
+  {s:"Holy",r:"heal",tier:"C",name:"Light's Vigil",pts:"31 Holy + rest split",t:["Light's Vigil","Benediction","Conviction","Divine Intellect","Sacred Duty","Guardian's Favor","Sanctified Judgement"],flex:"Unyielding Faith can replace Sanctified Judgement.",src:IV+"holy-paladin-healer-pve-spec-builds-talents"}],
+ pvp:{s:"Holy",tier:"B",pts:"24 / 27 / 0",t:["Stoicism","Divine Precision","Templar's Bulwark","Holy Shock","Oath of Light","Infusion of Light","Anticipation"],play:"A healer that keeps casting through stuns and silences.",src:RB+"paladin/holy-pvp/"}},
+Priest:{
+ lv:{s:"Shadow",why:"Spirit Tap keeps your mana up, but cloth and few escapes make big pulls risky.",
+  t:["Wand Specialization","Spirit Tap","Mind Flay","Vampiric Embrace","Devouring Contagion","Shadowform","Meditation (late)"],
+  note:"Flex point: Blackout for solo questing, Shadow Focus for dungeons and hard quests.",src:IV+"shadow-priest-leveling"},
+ raid:[
+  {s:"Shadow",r:"dps",tier:"A",name:"Cookie Cutter",t:["Shadowform","Meditation","Twilight Focus","Shadow Weaving","Mental Strength","Silent Resolve","Silence"],flex:"Silent Resolve, Silence, Devouring Contagion and the last Shadow Weaving / Mental Strength points can move to Inner Focus, Holy Precision, Early Demise or Shadow Reach.",src:IV+"shadow-priest-ranged-dps-pve-spec-builds-talents"},
+  {s:"Holy",r:"heal",tier:"S",name:"Full Throttle Group Healer",t:["Prayer of Mending","Improved Healing","Spiritual Healing","Meditation","Litany of Light"],flex:"Need more mana? Move Improved Power Word: Shield and Soul Warding into Mental Strength and Searing Light.",src:IV+"holy-priest-healer-pve-spec-builds-talents"}],
+ pvp:{s:"Discipline",tier:"S",pts:"33 / 0 / 18",t:["Power Infusion","Penance","Mind Flay","Inner Focus","Divine Aegis","Renewed Hope","Improved Mana Burn"],play:"A hard-to-stop healer that uses Shadow slows and stuns for pressure.",src:RB+"priest/discipline-pvp/"}},
+Druid:{
+ lv:{s:"Feral",why:"Cat for questing and Bear for dangerous pulls.",
+  t:["Ferocity (before 20)","Feral Instinct","Feral Swiftness","Feral Charge, Savage Fury, Sharpened Claws (20+)","Primal Bite (40)","Shifting Power (40)"],
+  note:"After 40, finish with passive damage talents in Restoration and Balance.",src:IV+"feral-druid-leveling"},
+ raid:[
+  {s:"Feral (Cat)",r:"dps",tier:"A",name:"Cat DPS",t:["Cat Form talents","Feral Instinct","Furor","Nature's Reach"],flex:"At the 8% Hit cap, swap Nature's Reach for Feral Instinct or Furor.",src:IV+"feral-druid-melee-dps-and-tank-pve-spec-builds-talents"},
+  {s:"Feral (Bear)",r:"tank",tier:"S",name:"Bear Tank",t:["Bear Form talents","Predatory Discipline","Shifting Power","Bash","Brutal Impact","Shredding Attacks"],flex:"Short on Rage? Move points into Blood Frenzy. Never in Cat? Drop Predatory Discipline and Shifting Power.",src:IV+"feral-druid-melee-dps-and-tank-pve-spec-builds-talents"},
+  {s:"Restoration",r:"heal",tier:"S",name:"Restoration Default",t:["Gift of the Earthmother","Swiftmend","Reflection","Wild Growth","Nature's Splendor","Heart of the Wild","Nature's Swiftness"],flex:"The last 10 points (Genesis, Improved Wrath) are flexible. Skip Improved Wrath if you never DPS.",src:IV+"restoration-druid-healer-pve-spec-builds-talents"}],
+ pvp:{s:"Feral",tier:"S",pts:"0 / 30 / 21",t:["Heart of the Wild","Thick Hide","Natural Reaction","Furor","Natural Shapeshifter","Nature's Swiftness","Brutal Impact"],play:"Bear-form flag carrier that dodges and stuns to stay alive.",src:RB+"druid/feral-combat-pvp/"}},
+Shaman:{
+ lv:{s:"Enhancement",why:"Mail and a shield make questing sturdy.",
+  t:["Restoration to Mindfulness / Water Shield first","Shamanistic Focus (20)","Respec into Stormstrike (25)","Improved Stormstrike (30)","Spirit Weapons","Maelstrom Weapon","Elemental Focus (57)"],
+  note:"Useful extras: Improved Ghost Wolf, Mental Dexterity and Mental Quickness.",src:IV+"enhancement-shaman-leveling"},
+ raid:[
+  {s:"Enhancement",r:"dps",tier:"S",name:"Standard Endgame",t:["Stormstrike","Improved Stormstrike","Maelstrom Weapon","Rage of the Farseer","Elemental Devastation","Trial by Fire","Improved Ghost Wolf"],flex:"Badly short on Hit? Take Tidal Focus over Improved Ghost Wolf. Pick Ancestral Knowledge or Elemental Weapons based on your Intellect.",src:IV+"enhancement-shaman-melee-dps-pve-spec-builds-talents"},
+  {s:"Restoration",r:"heal",tier:"C",name:"Restoration Standard",t:["Natural Grace","Improved Reincarnation","Reincarnation","Totemic Focus (option)"],flex:"Take points from Ancestral Knowledge to fund these.",src:IV+"restoration-shaman-healer-pve-spec-builds-talents"}],
+ pvp:{s:"Elemental",tier:"A",pts:"31 / 20 / 0",t:["Lightning Mastery","Elemental Fury","Call of Thunder","Lightning Overload","Eye of the Storm","Earthbound","Improved Ghost Wolf"],play:"A caster that keeps casting under pressure and roots enemies with Earthbind.",src:RB+"shaman/elemental-pvp/"}},
+Hunter:{
+ lv:{s:"Beast Mastery",why:"Your pet takes the hits, which is ideal solo or in small groups.",
+  t:["Deadly Aspects","Pathfinding","Improved Revive Pet","Summon Hawk (25)","Straight down to Bestial Wrath","Lethal Attacks + Careful Aim (10 pts)"],
+  note:"Then Endurance Training, Hawk Eye, Spirit Bond and Improved Tracking in any order.",src:IV+"beast-mastery-hunter-leveling"},
+ raid:[
+  {s:"Beast Mastery",r:"dps",tier:"A",name:"PvE",pts:"31 / 20 / 0",t:["Bestial Wrath","Mortal Shots","Lethal Attacks","Careful Aim","Frenzy"],flex:"Pathfinding is optional. The last 5 Marksmanship points go to Improved Stings + Rapid Killing, or Efficiency for long fights.",src:IV+"beast-mastery-hunter-ranged-dps-pve-spec-builds-talents"}],
+ pvp:{s:"Survival",tier:"A",pts:"0 / 21 / 30",t:["Counterattack","Entrapment","Scatter Shot","Deterrence","Resourcefulness","Survivalist's Discipline","Lone Wolf"],play:"Hold range with traps and roots so chasers never reach you.",src:RB+"hunter/survival-pvp/"}},
+Mage:{
+ lv:{s:"Frost",why:"Chills and freezes keep enemies at arm's length.",
+  t:["Precision (2)","Frostbite → Ice Lance (20)","Ice Shards, Shatter, Ice Block","Fingers of Frost (30)","Cold Snap, Improved Cone of Cold","Ice Barrier (40)","Winter's Chill, Arctic Reach"],
+  note:"Finish by moving mostly into Arcane for Arcane Subtlety.",src:IV+"frost-mage-leveling"},
+ raid:[
+  {s:"Fire",r:"dps",tier:"A",name:"Deep Fire",t:["Combustion","Pyroblast","Ignite","Improved Scorch","Heating Up"],flex:"For AoE fights there's a Frostfire Bolt build (22 Frost), and a Fire/Arcane build with Arcane Blast and Missile Barrage.",src:IV+"fire-mage-ranged-dps-pve-spec-builds-talents"}],
+ pvp:{s:"Frost",tier:"A",pts:"17 / 0 / 34",t:["Ice Barrier","Ice Lance","Magic Absorption","Cold Snap","Ice Block","Frostbite","Fingers of Frost"],play:"Freeze them in place, then hit hard while they're stuck.",src:RB+"mage/frost-pvp/"}},
+Rogue:{
+ lv:{s:"Combat",why:"Steady melee damage and cheaper finishers, but no self-healing.",
+  t:["Improved Sinister Strike","Precision","Riposte (20)","Blade Flurry (30)","Adrenaline Rush (40)","Flawless Execution, Hack and Slash","Ruthlessness, Relentless Strikes, Cold Blood"],
+  note:"Icy Veins lists these key talents without a level-by-level order.",src:IV+"combat-rogue-leveling"},
+ raid:[
+  {s:"Subtlety",r:"dps",tier:"S",name:"Subtlety Bleed",t:["Death Mark","Hemorrhage","Longer Slice and Dice","Longer Rupture","Longer Garrote"],flex:"The 3% Hit talent helps you reach the 8% cap.",src:IV+"subtlety-rogue-melee-dps-pve-spec-builds-talents"}],
+ pvp:{s:"Assassination",tier:"S",pts:"33 / 18 / 0",t:["Mutilate","Cold Blood","Seal Fate","Venom","Vile Poisons","Malice","Improved Kidney Shot"],play:"Keep poisons up and open with Cold Blood into Mutilate.",src:RB+"rogue/assassination-pvp/"}},
+Warlock:{
+ lv:{s:"Affliction",why:"Your DoTs drain enemies while the demon holds their attention.",
+  t:["Suppression (10–13)","Improved Corruption (14–18)","Pandemic (22–24)","Nightfall (25–26)","Siphon Life (30)","Demonic Sacrifice (41)","Malevolence, Grim Reach","Wrack (51)"],
+  note:"Ends at 40 Affliction / 11 Demonology.",src:IV+"affliction-warlock-leveling"},
+ raid:[
+  {s:"Affliction",r:"dps",tier:"S",name:"Wrack",pts:"35 / 11 / 5",t:["Wrack","Soul Siphon","Demonic Sacrifice (Imp)","Improved Corruption","Improved Shadow Bolt","Nightfall"],flex:"",src:IV+"affliction-warlock-ranged-dps-pve-spec-builds-talents"}],
+ pvp:{s:"Destruction",tier:"A",pts:"0 / 10 / 41",t:["Incinerate","Bane of Havoc","Pyroclasm","Conflagrate","Shadowburn","Shadow and Flame","Fire and Brimstone"],play:"Steady burst with a slow, a stun chance and big Incinerates on Immolated targets.",src:RB+"warlock/destruction-pvp/"}}
+};
