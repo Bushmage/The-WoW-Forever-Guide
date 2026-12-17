@@ -156,8 +156,8 @@ const KEYS=[
 ["crescent","Crescent Key","Kill Pusillin in Dire Maul East.","Opens the doors into Dire Maul West and North."],
 ["skeleton","Skeleton Key","Long quest chain (different start for Alliance and Horde).","Opens Scholomance's front door."],
 ["shadowforge","Shadowforge Key","Quest: Dark Iron Legacy. Kill Fineous Darkvire for Ironfel, then put it on Franclorn's monument.","Opens Blackrock Depths' shortcut doors so you can skip the Detention Block."],
-["ascension","Seal of Ascension","Quest chain that starts in Lower Blackrock Spire.","Opens Upper Blackrock Spire. The Classic version is three gems from Lower Spire bosses; check the Forever steps in game."],
-["city","Key to the City","Drops in Stratholme.","Opens Stratholme's side gate."],
+["ascension","Seal of Ascension","Loot an Unadorned Seal from LBRS trash and take Vaelan's quest. Get gemstones from Omokk, Voone and Wyrmthalak, then forge the seal at Emberstrife's Den in Dustwallow (mind-control Emberstrife near 10%; bring a group).","Opens Upper Blackrock Spire. Can't be lockpicked."],
+["city","Key to the City","Drops from Magistrate Barthilas at the Slaughterhouse gate. Your first visit goes in through the Main Gate.","Opens the Service Gate straight into Undead Stratholme."],
 ["drakefire","Drakefire Amulet","Onyxia attunement chain (different for Alliance and Horde).","Lets you into Onyxia's Lair."],
 ["brooch","Brooch of the Wardens","Fragments from the first five Barrow Deeps bosses, plus Watchers reputation.","Opens the locked door to Barrow Deeps bosses 6 to 9."]
 ];
@@ -548,4 +548,197 @@ Warlock:{
  raid:[
   {s:"Affliction",r:"dps",tier:"S",name:"Wrack",pts:"35 / 11 / 5",t:["Wrack","Soul Siphon","Demonic Sacrifice (Imp)","Improved Corruption","Improved Shadow Bolt","Nightfall"],flex:"",src:IV+"affliction-warlock-ranged-dps-pve-spec-builds-talents"}],
  pvp:{s:"Destruction",tier:"A",pts:"0 / 10 / 41",t:["Incinerate","Bane of Havoc","Pyroclasm","Conflagrate","Shadowburn","Shadow and Flame","Fire and Brimstone"],play:"Steady burst with a slow, a stun chance and big Incinerates on Immolated targets.",src:RB+"warlock/destruction-pvp/"}}
+};
+
+// New dungeons (Dec 17, 2026). Boss info: Icy Veins WoW Forever dungeon guides; floors: Rankedboost.
+D.splice(D.findIndex(x=>x.g==="Raids"),0,
+{id:"stratholme-live",g:"Dungeons",name:"Stratholme: Living",meta:"Level 58–60 · 5 players · Eastern Plaguelands (Main Gate)",img:"img/stratlive.webp",
+facts:["Enter through the <b>Main Gate</b>; no key needed","The far-east gate leads straight into the Undead side","Don't mount inside (Nov 9 hotfix)"],
+b:[
+["1","Ezra Grimm","King's Square, just inside. Click the tobacco box to spawn him.",["Summon"],["Clear the area first; he pulls nearby mobs when he spawns. AoE stuns and fire."]],
+["R","Skul / Hearthsinger Forresten","Rares around King's Square and Market Row.",["Rare"],["Skul casts Arcane Bolt and Frostbolt. Forresten has high dodge and a sleep."],"opt"],
+["2","The Unforgiven","Market Row, after you pass the arch.",["Adds"],["Four small adds spawn with him: hold them and let the group AoE."],"opt"],
+["3","Timmy the Cruel","Crusader's Square, once its Scarlet mobs are dead.",[],["Hits hard and enrages low: save a cooldown for the end."]],
+["4","Malor the Zealous","First room of the Scarlet Bastion, with his strongbox.",["Pull alone"],["Don't drag other packs in. He uses Lay on Hands once."]],
+["HS","Crimson Hammersmith","Summoned from a scroll on the way to Willey.",["Summon"],["Nothing to it. Blacksmiths need him for Sweet Serenity."],"opt"],
+["5","Cannon Master Willey","The Hoard.",["Knockback","Adds"],["Knockbacks plus riflemen shooting from range. Grab the cannonballs nearby to destroy the cannons."]],
+["6","Archivist Galford","Hall of Lights.",["Tank stun"],["Blast Nova hits everyone; Burning Winds stuns the tank. Burn the Scarlet Archive afterward."]],
+["7","Balnazzar","The Crimson Throne. Starts as Grand Crusader Dathrohan.",["Final","Mind Control"],["Stuns while human. At 50% he becomes Balnazzar: Psychic Scream, Sleep, Mind Control, Shadow Shock and Mind Blast."],"end"]
+]},
+{id:"stratholme-undead",g:"Dungeons",name:"Stratholme: Undead",meta:"Level 58–60 · 5 players · Eastern Plaguelands (Service Gate)",img:"img/stratud.webp",
+facts:["<b>Key to the City</b> opens the Service Gate (Barthilas drops it)","No key? Enter on the Live side and take its east gate","Kill all 3 ziggurat bosses and clear behind them to open the Slaughterhouse"],
+b:[
+["1","Nerub'enkan","West ziggurat. Clear the ziggurat behind him after.",["Root"],["Encasing Webs roots you. Pierce Armor stacks on the tank, so healers watch it."]],
+["S","Stonespine","Roams the Gauntlet with gargoyles.",["Rare"],["Only Vicious Rend. Don't pull extra packs with him."],"opt"],
+["2","Baroness Anastari","East ziggurat.",["Mind Control","Curse"],["Possess mind-controls a random player: get them to 50% to break it. Cleanse her Hit-reducing curse."]],
+["BG","Black Guard Swordsmith","Click the blacksmith plans on the floor near Anastari.",["Summon"],["Tank and spank. Blacksmiths need him for Corruption."],"opt"],
+["3","Maleki the Pallid","North-east ziggurat.",["Kicks"],["Ice Tomb freezes the tank and drops threat. Kick Drain Life and Frostbolt."]],
+["4","Magistrate Barthilas","Just before the Slaughterhouse gate.",["Knockback"],["Mighty Blow knocks you back: tank him with your back to a wall."]],
+["5","Ramstein the Gorger","Slaughter Square, once all three ziggurats are clear.",["Threat drop"],["Knockout drops threat and Trample adds damage. Have a taunt ready."]],
+["6","Baron Rivendare","Inside the Slaughterhouse after Ramstein, five Black Guard Executioners and an undead wave.",["Final"],["Unholy Aura ticks Shadow damage on everyone. Cleave and Mortal Strike on you; kill his skeletons fast."],"end"]
+]},
+{id:"lower-blackrock-spire",g:"Dungeons",name:"Lower Blackrock Spire",meta:"Level 55–60 · 5 players · Blackrock Mountain",img:"img/lbrs.webp",tall:1,
+facts:["Six levels; the route goes L3 → 2 → 1 → 2 → 4 → 5 → 6","Loot an <b>Unadorned Seal</b> from trash and start the Seal of Ascension (UBRS key)","Omokk, Voone and Wyrmthalak drop the three gemstones for the seal"],
+b:[
+["1","Highlord Omokk","Level 3.",["Adds","Knockback"],["Two ogres come with him: kill or CC them first. Tank him on a wall for Knock Away; heal melee through Cleave."]],
+["2","Shadow Hunter Vosh'gajin","Level 2.",["Healers"],["Two trolls heal her: CC or kill them first. Spread for Hex; decurse Curse of Blood."]],
+["3","War Master Voone","Level 1, Mok'Doom.",[],["Just Cleave, but it hurts. Give yourself a few seconds of threat before DPS opens."]],
+["4","Mother Smolderweb","Level 2, Skitterweb Tunnels.",["Frontal stun"],["Face her away from the group. Mother's Milk needs a poison cure (or keep it for the quest)."]],
+["5","Urok Doomhowl","Level 4. Roughshod Pike + Omokk's Head at the ritual pile.",["Waves","Fear"],["Five ogre waves, then Urok. Watch his AoE fear (Intimidating Shout)."],"opt"],
+["6","Quartermaster Zigris","Level 5, the Storehouse.",["Root"],["Easy. Roots and throws Stun Bombs; don't pull the nearby patrols."]],
+["7","Halycon","Level 5, Halycon's Lair.",["Adds"],["Easy. Grab her Worg Pups so the group can AoE them."]],
+["8","Gizrul the Slavener","Spawns behind the group when Halycon dies.",["Hard hitter"],["Much harder than Halycon. Enrage and Infected Bite hit you hard; Fatal Bite cuts healing. Turn to face him quickly."]],
+["9","Overlord Wyrmthalak","Level 6, Dragonspire Hall.",["Final","Adds"],["Back to a wall, facing away from the group (Cleave, Sweeping Slam). At 50% adds run in from the room's entrance: burn him or CC them on arrival."],"end"]
+]},
+{id:"upper-blackrock-spire",g:"Dungeons",name:"Upper Blackrock Spire",meta:"Level 59–60 · Blackrock Mountain",img:"img/ubrs.webp",
+facts:["Needs the <b>Seal of Ascension</b> (can't be lockpicked)","Group size in Forever isn't confirmed (10 in Classic)","Upper trash was made harder on Nov 17: bring a full group"],
+b:[
+["1","Pyroguard Emberseer","Hall of Binding.",["Event"],["Click the altar, kill the incinerators, then five people click the altar again. He resists fire; Fire Nova hits melee."]],
+["2","Solakar Flamewreath","The Rookery, from the Father Flame egg event.",["Waves","Stun"],["Waves of whelps and handlers come from the ramp: stand near it. War Stomp stuns."],"opt"],
+["3","Goraluk Anvilcrack / Jed Runewatcher","Hall of Blackhand area (Jed is rare).",["Knockback"],["The trash knocks you back: pull with a corridor wall behind you. Jed's Shield Bash interrupts."],"opt"],
+["4","Gyth → Warchief Rend Blackhand","Blackrock Stadium. Jump down into the alcove to start.",["Event"],["Waves, then Gyth (breaths and freezes), then Rend: step out of Whirlwind and Cleave; Thunderclap hits everyone."]],
+["5","The Beast","The Furnace.",["Knockback","Fear"],["Flamebreak knocks back, so use a wall. He charges random players then returns to top threat: build a lead. AoE fears."]],
+["V","Lord Valthalak","Summoned in the Beast's room (Tier 0.5 questline).",["Summon"],["Spectral Assassins stun and execute: kill them fast. Shadow Bolt Volleys at 40%."],"opt"],
+["6","General Drakkisath","Spire Throne, with two Chromatic Elite Guards.",["Final","Threat drop"],["Conflagration stuns the tank and wipes threat: an off-tank must be ready to grab him. Face him away (Flame Breath, Cleave)."],"end"]
+]});
+Object.assign(RN,{
+"stratholme-live|0":{d:["Wait for the tank; Ezra pulls nearby mobs on spawn."]},"stratholme-live|2":{d:["AoE the four adds."]},
+"stratholme-live|6":{d:["Grab cannonballs and destroy the cannons; kill the riflemen."]},"stratholme-live|8":{h:["Dispel Mind Control and Sleep at 50%; have fear protection ready."],d:["Spread for Psychic Scream after 50%."]},
+"stratholme-undead|2":{h:["Cleanse her curse."],d:["Get the possessed player to 50% to break it, gently."]},
+"stratholme-undead|4":{h:["Ice Tomb drops tank threat: watch whoever he turns to."],d:["Kick Drain Life and Frostbolt."]},
+"stratholme-undead|7":{h:["Unholy Aura hits everyone: group heals."],d:["Kill the skeletons fast."]},
+"lower-blackrock-spire|1":{d:["CC or kill the two trolls healing her first."],h:["Decurse Curse of Blood; spread for Hex."]},
+"lower-blackrock-spire|3":{h:["Mother's Milk is a poison: cure it (unless someone needs it for the quest)."]},
+"lower-blackrock-spire|8":{d:["At 50% adds run in from the entrance: CC them or burn the boss."]},
+"upper-blackrock-spire|3":{d:["Stay out of Rend's Whirlwind and Cleave."]},
+"upper-blackrock-spire|6":{h:["Conflagration drops the main tank: be ready to heal the off-tank instantly."]}
+});
+JOBS["upper-blackrock-spire"]=[["Drakkisath","MT on Drakkisath, OT ready for Conflagration swap, one tank per Chromatic guard"]];
+
+// Path skips. Sources noted per line; Forever has patched some Classic skips, so test before relying on them.
+const SKIPS={
+"scholomance":[
+ "<b>Jump runs are probably dead.</b> In Classic, groups dropped down to skip trash on the way to the Viewing Room. On Forever, Blizzard added mobs at the Viewing Room door that keep respawning until Rattlegore dies. Players report the jump run no longer works (Blizzard forums, Dec 2026)."],
+"blackrock-depths":[
+ "<b>Skip the Ring of Law:</b> with the Shadowforge Key (or a Rogue at 250 Lockpicking), go through the West Garrison side door and bypass the arena event entirely.",
+ "<b>Shadowforge Gates:</b> the key or a 250-Lockpicking Rogue opens them, so you don't need a full Detention Block clear to reach the upper city."],
+"dire-maul-east":[
+ "<b>Jump run</b> (Classic method, untested on Forever: one forum post says a Dire Maul skip was patched):",
+ "1. From the entrance, go to the crumbled part of the balcony and drop onto the rock below into the Conservatory.",
+ "2. Go out the south-east exit, north to the pool, hug the wall past the satyrs and pull Hydrospawn from the middle. Tank facing the south wall (knockback).",
+ "3. Squeeze through the gap at the pool's north-east corner, go around the east wall and kill Zevrim on his platform.",
+ "4. Climb onto the railing and drop back down near the east wall to the Conservatory. Talk to Old Ironbark to open the door, kill the stair trash, then Alzzin. Keep the group on the back wall when his imps spawn.",
+ "Skips Pusillin and Lethtendris, so no Crescent Key on this route."],
+"stratholme-live":[
+ "<b>Into the Undead side:</b> the gate at the far east of the Live side opens straight into Undead Stratholme, with no Key to the City needed."],
+"stratholme-undead":[
+ "<b>Skip the Live side:</b> the Key to the City from Magistrate Barthilas opens the Service Gate. Your first visit has to go through the Main Gate.",
+ "Some guides say a Rogue at 300 Lockpicking, an Arcanite Skeleton Key or Seaforium can open the Service Gate. That's unconfirmed on Forever.",
+ "You can't skip the ziggurats: the Slaughterhouse stays shut until all three are cleared."]
+};
+
+// Dungeon quests. [name, who, giver, objective, reward]. Sources: Icy Veins WoW Forever quest pages; Conquestcapped for Stratholme and UBRS.
+const QSRC={"stratholme-live":"https://conquestcapped.com/guides/wow-forever/wow-forever-stratholme-quests/","stratholme-undead":"https://conquestcapped.com/guides/wow-forever/wow-forever-stratholme-quests/","upper-blackrock-spire":"https://conquestcapped.com/guides/wow-forever/wow-forever-blackrock-spire-quests/"};
+const QUESTS={
+"blackmaw-hold":[
+ ["Claws That Rend, Tusks That Gore","Both","Ogtinc, Azshara","Claws from Withermaw, tusks from Bonesnout","Great Bear Claw / Staff of Wild Beasts / Wild Malleus"],
+ ["Blackmaw Reclamation","Neutral w/ Timbermaw","Gatekeeper Rageroar, Azshara","Kill Varrox Bleakhoof for his head","Ouroboros Ring / Eagle's Head Signet / Malefactor's End / Engraved Band"],
+ ["The Twin Bears","Neutral w/ Timbermaw","Lorekeeper Nok, Azshara","Find the Totems of Ursoc and Ursol","Guidance of Ursoc / Wisdom of Ursol"],
+ ["A Lost Memento","Neutral w/ Timbermaw","Turn in to Unele, Ursolan","Feathered Charm Necklace from imps and satyrs","Nama's Cherished Necklace"],
+ ["Get to the Roots of It","Alliance / Horde","Mathrengyl Bearwalker (Darnassus) / Nara Wildmane (TB)","10 Nordrassil Root Caps in the last cave",""],
+ ["Blackmaw Magic","Alliance / Horde","Archmage Timear (Alterac) / Muln Earthfury (Mulgore)","Blackmaw Ritual Totem from Elder Shaman Bloodmane",""],
+ ["Blackmaw Pouches","Both, repeatable","Ekkal, Azshara","Turn in pouches from furbolgs","Timbermaw rep"],
+ ["The Reliquary of Tyr","Horde Paladin","Knight of Mourning, Tirisfal","Reliquary of Tyr from Elder Shaman Bloodmane","Sword of Mourning"]],
+"shapers-terrace":[
+ ["Mapping the Way Forward","Alliance","Curator Thorius, Ironforge","Catalogue five spots with the Cartographer's Kit","Crystal-Infused Cleaver / Beastslayer's Trident / Faintly Glowing Orb"],
+ ["Panic at the Digsite","Alliance","Curator Thorius, Ironforge","Kill Venomridge, 6 Matriarchs, 8 Ironhide Ravasaurs","Diemetradon Scale Spaulders / Ravasaur Hide Footpads"],
+ ["Digestible Research","Alliance","Dungeon entrance → Thorius","Journal pages from Ravasaurs (can take several runs)","Lost Researcher's Hood / Expeditionary Legplates"],
+ ["The Dark Crystal","Horde","Master Apothecary Faranell, Undercity","Drained Crystal Fragment at Loris' Tar Pits","Crystal-Infused Cleaver / Beastslayer's Trident / Faintly Glowing Orb"],
+ ["Crystalline Elements","Horde","Mayena Earthseeker, Mulgore","Four crystal types from around the dungeon","Crystalline Pauldrons / Potent Treads"],
+ ["Essence of Seeping Slimes","Horde","Chemist Fuely, Undercity","Seeping Slime Essence from slimes (may take runs)","Slime-Resistant Shroud / Reinforced Muck Protectors"]],
+"scholomance":[
+ ["Kirtonos the Herald","Both","Eva Sarkhoff, W. Plaguelands","Summon Kirtonos with Blood of Innocents and kill him","Penelope's Rose / Mirah's Song / Spectral Essence"],
+ ["The Lich, Ras Frostwhisper","Both","Magistrate Marduke (needs Spectral Essence)","Use the Soulbound Keepsake on Ras, then kill him","Warblade / Crown / Darrowspike / Strongguard of Caer Darrow"],
+ ["Doctor Theolen Krastinov, the Butcher","Both","Eva Sarkhoff","Kill Krastinov and burn the Sarkhoff remains","Starts the chain"],
+ ["Krastinov's Bag of Horrors","Both","Eva Sarkhoff","Loot it from Jandice Barov","Follow-up"],
+ ["Barov Family Fortune","Alliance / Horde","Weldon Barov (WPL) / Alexi Barov (Tirisfal)","Collect the four Barov deeds",""],
+ ["Plagued Hatchlings","Both","Betina Bigglezink, E. Plaguelands","Kill 20 Plagued Hatchlings on the way to Rattlegore","Unlocks Healthy Dragon Scale drops"],
+ ["Dawn's Gambit","Both","Betina Bigglezink","Use Dawn's Gambit in the Viewing Room, then kill Vectus","Windreaper / Dancing Sliver"]],
+"blackrock-depths":[
+ ["Dark Iron Legacy","Both","Franclorn Forgewright's ghost, Burning Steppes","Kill Fineous Darkvire for Ironfel","Shadowforge Key"],
+ ["Ribbly Screwspigot","Both","Yuka Screwspigot, Burning Steppes","Ribbly's head (Grim Guzzler)","Rancor Boots / Penance Spaulders / Splintsteel Armor"],
+ ["The Love Potion","Both","Mistress Nagmara, inside","Gromsblood, Giant Silver Vein, Nagmara's Vial","Manacle Cuffs / Whipping Belt / Boots of Requite / Rocknot's Bracers"],
+ ["A Taste of Flame","Both","Cyrus Therepentous, Burning Steppes","Kill Bael'Gar (long prerequisite chain)","Shaleskin Cape / Wyrmhide Spaulders / Valconian Sash"],
+ ["The Heart of the Mountain","Both","Maxwort Uberglint, Burning Steppes","Item from the vault behind Watchman Doomgrip",""],
+ ["Marshal Windsor / A Crumpled Up Note","Alliance","Marshal Maxwell, Burning Steppes","Free Windsor, kill Argelmach + Angerforge, escort him out","Blade of Reckoning / Skilled Fighting Blade / Ward of the Elements"],
+ ["Kharan Mighthammer","Alliance","King Magni, Ironforge","Free Kharan; kill Thaurissan with Moira alive","Magni's Will / Songstone of Ironforge"],
+ ["Incendius!","Alliance","Jalinda Sprig, Burning Steppes","Kill Lord Incendius","Sunborne Cape / Nightfall Gloves / Crypt Demon Bracers / Stalwart Clutch"],
+ ["Hurley Blackbreath","Alliance","Ragnar Thunderbrew, Dun Morogh","Break kegs to spawn Hurley; loot the recipe","Swiftstrike Cudgel / Limb Cleaver / Ragnar's Favorite Hat"],
+ ["The Good Stuff","Alliance","Oralius, Burning Steppes","Dark Iron Fanny Packs from dwarves",""],
+ ["Commander Gor'shak","Horde","Galamav the Marksman, Badlands","Defend Gor'shak, free Kharan, kill Thaurissan","Thrall's Resolve / Eye of Orgrimmar"],
+ ["Disharmony of Fire","Horde","Thunderheart, Badlands","Kill Lord Incendius","Sunborne Cape / Nightfall Gloves / Crypt Demon Bracers / Stalwart Clutch"],
+ ["Operation: Death to Angerforge","Horde","Warlord Goretooth, Badlands","Kill General Angerforge","Conqueror's Medallion / Pendant"],
+ ["The Rise of the Machines","Horde","Lotwil Veriatus, Badlands","Argelmach's head + 10 Intact Elemental Cores","Azure Moon Amice / Raincaster Drape / Basaltscale Armor / Lavaplate Gauntlets"],
+ ["Lost Thunderbrew Recipe","Horde","Shadowmage Vivian Lagrave, Badlands","Break kegs to spawn Hurley; loot the recipe","Swiftstrike Cudgel / Limb Cleaver / Ragnar's Favorite Hat"],
+ ["The Last Element","Horde","Shadowmage Vivian Lagrave","Essence of the Elements from elementals","Lagrave's Seal / Dark Iron Signet"],
+ ["Kill on Sight ×2","Horde","WANTED poster, Badlands","Dark Iron dwarves (lower) and officials (upper)",""],
+ ["Fragment of the Firelands","Horde","Alaana Stormwalker, Mulgore","Loot it from Magmus",""]],
+"dire-maul-east":[
+ ["Pusillin and the Elder Azj'Tordin","Both","Azj'Tordin, Feralas","Chase Pusillin and take the Book of Incantations","Spry Boots / Sprinter's Sword / Incanter's Pantaloons"],
+ ["Lethtendris's Web","Alliance / Horde","Latronicus Moonspear / Talo Thornhoof, Feralas","Kill Lethtendris for her web","Lorespinner / Warpwood Bracers / Satyrhide Armbands"],
+ ["Shards of the Felvine","Both (chain)","Rabine Saturna, Moonglade","Felvine Shard from behind Alzzin into the Reliquary","Milli's Shield / Milli's Lexicon"],
+ ["Arcane Refreshment","Mage","Lorekeeper Lydros, DM library","Hydrospawn Essence from Hydrospawn","Conjure Water rank"]],
+"dire-maul-west":[
+ ["The Madness Within","Both","Shen'dralar Ancient, upper DM West","Kill Immol'thar and Prince Tortheldrin, then loot the library chest","Bonecrusher / Backwood Helm / Sedge Boots"],
+ ["Unfinished Gordok Business","Both (after a tribute run)","Captain Kromcrush, DM North","Gauntlet of Gordok Might behind Tortheldrin","Gordok's hand armor"],
+ ["Elven Legends","Alliance / Horde","Scholar Runethorn / Sage Korolusk, Feralas","Find Telmius Dreamseeker's corpse in the library","Unlocks libram turn-ins"]],
+"dire-maul-north":[
+ ["The Gordok Ogre Suit","Both","Knot Thimblejack, inside","8 Rugged Leather, 4 Runecloth bolts, 2 Rune Thread, Ogre Tannin","Gordok Ogre Suit (+ recipe for Tailors/LWs)"],
+ ["Free Knot!","Both, repeatable","Knot Thimblejack, inside","Gordok Shackle Key (rare ogre drop)","Knot's cache of patterns"],
+ ["Unfinished Gordok Business","Both (after a tribute run)","Captain Kromcrush","Gauntlet of Gordok Might from DM West","Gordok's hand armor"]],
+"stratholme-live":[
+ ["The Archivist","Both","Duke Nicholas Zverenhoff, Light's Hope","Kill Galford and burn the Scarlet Archive","Leads to Balnazzar's head (hand in before killing him)"],
+ ["The Truth Comes Crashing Down","Both","Head of Balnazzar","Kill Balnazzar, take his head to the Duke",""],
+ ["Houses of the Holy","Both","Leonid Barthalomew, Light's Hope","5 Stratholme Holy Water from crates","Penitent crown or band + potions"],
+ ["The Great Ezra Grimm","Both","Smokey LaRue, Light's Hope","Touch the tobacco box, kill Ezra","Smokey's Lighter"],
+ ["The Restless Souls","Both","Egan, Terrordale","Zap 15 ghostly citizens with Egan's Blaster (don't kill them)","Testament of Hope"],
+ ["The Flesh Does Not Lie","Both","Betina Bigglezink, Light's Hope","20 Plagued Flesh Samples","Leads to The Active Agent"],
+ ["The Medallion of Faith","Both","Aurius (Undead-side chapel)","Medallion from Malor's Strongbox","Leads to Aurius' Reckoning"],
+ ["Of Love and Family","Both","Tirion Fordring chain","Painting from Galford's room",""],
+ ["Sweet Serenity","Blacksmiths","Profession quest","Kill the Crimson Hammersmith","Hammersmithing plans"],
+ ["Lord Valthalak's Amulet (left/right)","Hunter, Rogue / Priest, Mage","Bodley, Blackrock Mountain","Brazier of Beckoning in Balnazzar's room","Tier 0.5 step"]],
+"stratholme-undead":[
+ ["Dead Man's Plea","Both","Anthion Harmon, Main Gate (needs Ghost Revealer)","Kill the Baron within 45 min and free Ysida","Ysida's Satchel"],
+ ["Above and Beyond","Both","Duke Nicholas Zverenhoff","Baron Rivendare's head","Starts The Argent Hold"],
+ ["Aurius' Reckoning","Both","Aurius","Give him the medallion before the Baron; talk after","Will / Blood of the Martyr"],
+ ["The Active Agent","Both","Betina Bigglezink","Scourge Data box in one of the ziggurats","Seal / Rune of the Dawn"],
+ ["Menethil's Gift","Both","Leonid Barthalomew","Keepsake of Remembrance on the Baron's rune",""],
+ ["Ramstein","Horde","Nathanos Blightcaller chain","Kill Ramstein the Gorger","Royal Seal of Alexis / Elemental Circle"],
+ ["A Wee Bit O' Necromancy","Alliance Paladin","Orthas chain","Necrotic Runestone from Maleki",""],
+ ["Corruption","Blacksmiths","Profession quest","Kill the Black Guard Swordsmith","Swordsmithing plans"]],
+"lower-blackrock-spire":[
+ ["Seal of Ascension","Both","Vaelan, inside","3 gemstones (Omokk, Voone, Wyrmthalak), then forge at Emberstrife's Den","UBRS key"],
+ ["Urok Doomhowl","Both","Warosh, inside","Summon and kill Urok","Prismcharm"],
+ ["Mother's Milk","Both","Ragged John, Burning Steppes","Get poisoned by Smolderweb and bring it back","Ragged John's Neverending Cup"],
+ ["Kibler's Exotic Pets / En-Ay-Es-Tee-Why","Both","Kibler, Burning Steppes","Worg pups; spider eggs near Smolderweb","Worg / Smolderweb Carrier"],
+ ["The Final Tablets","Both","Prospector Ironboot, Tanaris","Tablets near Vosh'gajin and Voone","Hakkari cloak (follow-up)"],
+ ["Maxwell's Mission","Alliance","Marshal Maxwell, Burning Steppes","Kill Voone, Omokk, Wyrmthalak","Wyrmthalak's Shackles + more"],
+ ["Put Her Down","Alliance","Helendis Riverhorn, Burning Steppes","Kill Halycon","Astoria Robes / Traphook Jerkin / Jadescale Breastplate"],
+ ["General Drakkisath's Command","Alliance","Drops from Wyrmthalak","Take it to Maxwell","Leads into UBRS"],
+ ["Bijou's Belongings","Alliance / Horde","Bijou, inside","Her belongings at camps around Hordemar City","Freewind Gloves / Seapost Girdle (Horde)"],
+ ["Warlord's Command","Horde","Warlord Goretooth, Badlands","Kill Voone, Omokk, Wyrmthalak + Blackrock documents","Wyrmthalak's Shackles + more"],
+ ["The Pack Mistress","Horde","Galamav the Marksman, Badlands","Kill Halycon","Astoria Robes / Traphook Jerkin / Jadescale Breastplate"]],
+"upper-blackrock-spire":[
+ ["General Drakkisath's Demise","Alliance","From the LBRS chain","Kill Drakkisath","Mark of Tyranny / Eye of the Beast / Blackhand's Breadth"],
+ ["For The Horde!","Horde","Thrall, Orgrimmar","Rend's head","Choice of three + Warchief's Blessing"],
+ ["End of the Dark Horde (new)","Alliance","Master Mathias Shaw, Stormwind","Rend's head","Might of Stormwind buff"],
+ ["Blood and Thunder (new)","Horde","Warlord Goretooth, Kargath","Speak to him for the follow-up","Leads to Goretooth's Command"],
+ ["Drakefire Amulet / Blood of the Black Dragon Champion","Alliance / Horde","Haleh / Rexxar","Blood from Drakkisath","Drakefire Amulet (Onyxia key)"],
+ ["Oculus Illusions","Horde","Onyxia chain","20 Black Dragonspawn Eyes",""],
+ ["Doomrigger's Clasp → Delivery to Ridgewell","Alliance","Rookery coffer","Clasp, then crate to Ridgewell","Swiftfoot Treads / Blinkstrike Armguards"],
+ ["The Darkstone Tablet","Horde","On the ground in the Rookery","Find the tablet","Swiftfoot Treads / Blinkstrike Armguards"],
+ ["The Matron Protectorate","Both","Awbee, ledge after Rend","Awbee's Scale to Haleh","Starts the blue dragonflight chain"],
+ ["Pip Quickwit, At Your Service!","Both","Appears after someone skins the Beast","Talk to Malyfous in Everlook","Starts Pristine Hide quests"],
+ ["Egg Freezing / Egg Collection","Both","Rookery","Use the Eggscilloscope; collect 8 eggs","Steamwheedle rep"],
+ ["Mea Culpa, Lord Valthalak","Both","Beast's room","Summon and kill Valthalak","Tier 0.5 step"]]
 };

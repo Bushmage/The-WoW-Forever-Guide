@@ -55,6 +55,7 @@ function inst(x){
   return `<div class="hd"><h2>${esc(x.name)}</h2><span class="meta">${esc(x.meta)}</span></div>
   <ul class="facts">${x.facts.map(f=>`<li>${f}</li>`).join("")}</ul>
   ${x.img?`<button class="map ${x.tall?"tall":""}" type="button" data-img="${x.img}" aria-label="Open the ${esc(x.name)} route map full size"><img src="${x.img}" alt="${esc(x.name)} route map with numbered boss stops"><span>Tap to enlarge</span></button>`:""}
+  ${SKIPS[x.id]?`<section class="sec skips"><h3>Skips &amp; shortcuts</h3><ul>${SKIPS[x.id].map(s=>`<li>${s}</li>`).join("")}</ul></section>`:""}
   <div class="bar"><h3>Boss order · ${ROLE[role]} notes</h3><span class="prog" id="prog">${k} of ${n} done</span><button class="btn" id="reset" type="button">Reset run</button></div>
   <div class="bosses">${x.b.map((b,i)=>{
     const cls=b[5]||"",R=roleNotes(x,i,b),mine=R[role];
@@ -64,7 +65,19 @@ function inst(x){
     <div class="where">${esc(b[2])}</div>
     <div>${b[3].length?`<div class="tags">${b[3].map(t=>`<span class="${/tank|Swap|Final|Enrage|Dangerous|Key|check/.test(t)?"hot":""}">${esc(t)}</span>`).join("")}</div>`:""}
     ${mine.length?`<ul class="mine">${mine.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:(role!=="tank"&&cls!=="step"?`<p class="none">Nothing special for ${ROLE[role].toLowerCase()}s here. Follow the tank's marks.</p>`:"")}
-    ${others.length?`<details><summary>Other roles</summary>${others.map(r=>`<p class="or"><b>${ROLE[r]}</b></p><ul>${R[r].map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`).join("")}</details>`:""}</div></article>`}).join("")}</div>`;
+    ${others.length?`<details><summary>Other roles</summary>${others.map(r=>`<p class="or"><b>${ROLE[r]}</b></p><ul>${R[r].map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`).join("")}</details>`:""}</div></article>`}).join("")}</div>
+  ${questsBlock(x)}`;
+}
+function questsBlock(x){
+  const Q=QUESTS[x.id];if(!Q)return "";
+  const fac=store.get("tc-fac")||"All",other={Alliance:"Horde",Horde:"Alliance"}[fac];
+  const rows=Q.filter(q=>!other||!(q[1].includes(other)&&!q[1].includes(fac)));
+  const src=QSRC[x.id]||`https://www.icy-veins.com/wow-forever/${x.id}-quests`;
+  return `<section class="sec qs"><div class="bar" style="margin:0 0 8px"><h3>Dungeon quests <small class="prog">${rows.length} of ${Q.length}</small></h3>
+  <span class="fac" role="group" aria-label="Faction">${["All","Alliance","Horde"].map(f=>`<button type="button" class="btn ${f===fac?"on":""}" data-fac="${f}" aria-pressed="${f===fac}">${f}</button>`).join("")}</span></div>
+  <p class="note" style="margin:0 0 8px">Pick these up before you zone in.</p>
+  <div class="scroll"><table class="as qt"><thead><tr><th>Quest</th><th>Who</th><th>From</th><th>Objective</th><th>Reward</th></tr></thead><tbody>${rows.map(q=>`<tr><td><b>${esc(q[0])}</b></td><td>${esc(q[1])}</td><td>${esc(q[2])}</td><td>${esc(q[3])}</td><td>${esc(q[4]||"—")}</td></tr>`).join("")}</tbody></table></div>
+  <p class="note"><a href="${src}" target="_blank" rel="noopener">Full quest guide ↗</a></p></section>`;
 }
 
 const HABITS={
@@ -184,6 +197,7 @@ $("#view").addEventListener("input",e=>{
   store.set("tc-assign",a);
 });
 $("#view").addEventListener("click",async e=>{
+  const fb=e.target.closest("[data-fac]");if(fb){store.set("tc-fac",fb.dataset.fac);show();return}
   if(e.target.closest("#reset")){store.set("tc-done-"+location.hash.slice(1),[]);show();return}
   const pk=e.target.closest("[data-pick]");if(pk){const [c,s]=pk.dataset.pick.split("|");prof={c,s};store.set("wf-profile",prof);if(pk.tagName==="BUTTON")show()}
   const m=e.target.closest(".map");if(m){$("#lbi").src=m.dataset.img;$("#lb").classList.add("on");$("#lbx").focus()}
