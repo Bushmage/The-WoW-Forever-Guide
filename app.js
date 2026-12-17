@@ -26,10 +26,12 @@ function pickers(){
   $("#who").textContent=`${specName()} · ${roleLabel(sp())}`;
 }
 function nav(cur){
+  const openSet=store.get("tc-nav")||[];
+  const grp=g=>{const items=D.filter(x=>x.g===g),here=items.some(x=>x.id===cur),open=here||openSet.includes(g);
+    return `<details class="grp${here?" here":""}" data-grp="${g}" ${open?"open":""}><summary><span>${g}</span><small>${items.length}</small></summary><div class="gl">${items.map(x=>a(x.id,x.name,x.b.length)).join("")}</div></details>`};
   const a=(id,name,small="")=>`<a href="#${id}" ${id===cur?'aria-current="page"':""}>${esc(name)}<small>${small}</small></a>`;
   $("#nav").innerHTML=a("home","Home")+
-    `<h4>Dungeons</h4>`+D.filter(x=>x.g==="Dungeons").map(x=>a(x.id,x.name,x.b.length)).join("")+
-    `<h4>Raids</h4>`+D.filter(x=>x.g==="Raids").map(x=>a(x.id,x.name,x.b.length)).join("")+
+    grp("Dungeons")+grp("Raids")+
     `<h4>Your spec</h4>`+a("spec",specName()+" guide")+a("builds","Talent builds")+a("consumes","Enchants & consumables")+a("gear","Pre-raid gear")+a("gold","Gold farming")+
     `<h4>Group tools</h4>`+a("assignments","Raid assignments")+a("keys","Keys & attunements");
 }
@@ -224,6 +226,7 @@ $("#lb").addEventListener("click",e=>{if(e.target.id==="lb")close()});
 addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 $("#q").addEventListener("input",e=>{const q=e.target.value.trim();if(q.length<2){const v=e.target.value;show();$("#q").value=v;return}nav("");$("#view").innerHTML=search(q)});
 addEventListener("hashchange",show);
+$("#nav").addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||!d.dataset.grp)return;const s=new Set(store.get("tc-nav")||[]);d.open?s.add(d.dataset.grp):s.delete(d.dataset.grp);store.set("tc-nav",[...s])},true);
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add("anim")));
 addEventListener("claude:export",e=>e.detail.setRows("#view",D.flatMap(x=>x.b.map((b,i)=>{const R=roleNotes(x,i,b);return {Instance:x.name,Step:b[0],Boss:b[1],Where:b[2],Tank:R.tank.join(" "),Healer:R.heal.join(" "),DPS:R.dps.join(" ")}}))));
 show();

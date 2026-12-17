@@ -59,12 +59,23 @@ nav a small{font-weight:400;color:var(--mute);font-size:13px}
 nav a:hover{background:var(--chip)}
 nav a[aria-current=page]{background:var(--red);color:#fff}
 nav a[aria-current=page] small{color:#f0dcc4}
+nav details{margin:0}nav summary{color:var(--ink);font-size:16px;list-style:none;display:flex;align-items:center;gap:10px;min-height:42px;padding:6px 12px;border-radius:8px;font-weight:700;cursor:pointer;user-select:none}
+nav summary::-webkit-details-marker{display:none}
+nav summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+nav details[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}
+nav summary small{margin-left:auto;font-weight:400;color:var(--mute);font-size:13px}
+nav summary:hover{background:var(--chip)}nav .grp.here>summary{color:var(--red2)}
+nav .gl{margin:2px 0 8px 17px;padding-left:8px;border-left:2px solid var(--line)}
+nav .grp+h4{margin-top:16px}
 @media(max-width:860px){
   .wrap{grid-template-columns:minmax(0,1fr);gap:12px;padding-top:12px}
-  nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+  nav{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:6px}
   nav h4{display:none}
-  nav a{flex:none;background:var(--chip);white-space:nowrap}
+  nav a{flex:none;background:var(--chip);white-space:nowrap;min-height:40px}
   nav a small{display:none}
+  nav .grp{flex:none}nav .grp[open]{flex-basis:100%}
+  nav summary{background:var(--chip);white-space:nowrap;min-height:40px}
+  nav .gl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px;padding:0;border:0}
 }
 </style>
 <div class="wrap">
@@ -200,7 +211,7 @@ table.as.qt{min-width:640px;table-layout:fixed}.qt td{font-size:14px}.qt th:nth-
 <div id="lb" role="dialog" aria-label="Route map, full size"><button id="lbx" type="button">Close</button><img id="lbi" alt=""></div>
 <footer>Boss notes and spec guides are condensed from community guides and dungeon walkthroughs as of mid-December 2026. Forever raids are still being hotfixed, so numbers and timings can shift. Route maps are drawn on your own DungeonJournal screenshots. A "?" means I identified that boss from its icon, so check it in game.</footer>
 
-<script src="data.js?v=86750690"></script>
-<script src="app.js?v=86750690"></script>
+<script src="data.js?v=4bb0b355"></script>
+<script src="app.js?v=4bb0b355"></script>
 </body>
 </html>
