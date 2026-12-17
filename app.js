@@ -1,0 +1,174 @@
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ROLE={tank:"Tank",heal:"Healer",dps:"DPS"};
+let prof=store.get("wf-profile")||{c:"Warrior",s:"Protection"};
+const sp=()=>SPECS.find(x=>x.c===prof.c&&x.s===prof.s)||SPECS[0];
+const V={spec:{id:"spec",g:"Your spec"},gear:{id:"gear",g:"Your spec",name:"Pre-raid gear"},gold:{id:"gold",g:"Your spec",name:"Gold farming"},assignments:{id:"assignments",g:"Group tools",name:"Raid assignments"},keys:{id:"keys",g:"Group tools",name:"Keys & attunements"}};
+const specName=()=>`${sp().s} ${sp().c}`;
+const roleLabel=s=>s.r==="dps"?s.k:ROLE[s.r];
+
+function pickers(){
+  $("#cls").innerHTML=CLASSES.map(c=>`<option ${c===prof.c?"selected":""}>${c}</option>`).join("");
+  $("#spc").innerHTML=SPECS.filter(x=>x.c===prof.c).map(x=>`<option value="${esc(x.s)}" ${x.s===prof.s?"selected":""}>${esc(x.s)} · ${esc(roleLabel(x))}</option>`).join("");
+  $("#who").textContent=`${specName()} · ${roleLabel(sp())}`;
+}
+function nav(cur){
+  const a=(id,name,small="")=>`<a href="#${id}" ${id===cur?'aria-current="page"':""}>${esc(name)}<small>${small}</small></a>`;
+  $("#nav").innerHTML=a("home","Home")+
+    `<h4>Dungeons</h4>`+D.filter(x=>x.g==="Dungeons").map(x=>a(x.id,x.name,x.b.length)).join("")+
+    `<h4>Raids</h4>`+D.filter(x=>x.g==="Raids").map(x=>a(x.id,x.name,x.b.length)).join("")+
+    `<h4>Your spec</h4>`+a("spec",specName()+" guide")+a("gear","Pre-raid gear")+a("gold","Gold farming")+
+    `<h4>Group tools</h4>`+a("assignments","Raid assignments")+a("keys","Keys & attunements");
+}
+
+function home(){
+  const s=sp();
+  const card=x=>`<a class="card" href="#${x.id}"><img src="${x.img}" alt="" loading="lazy"><div><b>${esc(x.name)}</b><small>${esc(x.meta)}</small></div></a>`;
+  const last=store.get("tc-last"),lx=D.find(x=>x.id===last);
+  return `<div class="home">
+  <section class="you"><div><b>You're set up as ${esc(specName())}</b><span>${esc(roleLabel(s))}</span></div><p>Boss notes, gear and gold tips follow your spec. Change it any time with the class and spec boxes at the top.</p>
+  <div class="tiles"><a href="#spec">${esc(s.s)} guide</a><a href="#gear">Pre-raid gear</a><a href="#gold">Gold farming</a></div></section>
+  ${lx?`<p class="note" style="margin:0 0 10px">Last opened: <a href="#${lx.id}">${esc(lx.name)}</a></p>`:""}
+  <h2>Dungeons</h2><div class="grid">${D.filter(x=>x.g==="Dungeons").map(card).join("")}</div>
+  <h2>Raids</h2><div class="grid">${D.filter(x=>x.g==="Raids").map(x=>x.img?card(x):`<a class="card plain" href="#${x.id}"><b>${esc(x.name)}</b><br><small>${esc(x.meta)} · phase notes</small></a>`).join("")}</div>
+  <h2>Group tools</h2><div class="grid"><a class="card plain" href="#assignments"><b>Raid assignments</b><br><small>Tank and healer sheets for every raid boss</small></a><a class="card plain" href="#keys"><b>Keys & attunements</b><br><small>Checklist plus Watchers rep</small></a></div></div>`;
+}
+
+function roleNotes(x,i,b){const rn=RN[x.id+"|"+i]||{};return {tank:b[4]||[],heal:rn.h||[],dps:rn.d||[]}}
+function inst(x){
+  const role=sp().r;
+  const done=store.get("tc-done-"+x.id)||[];
+  const n=x.b.filter(b=>b[5]!=="step").length,k=x.b.filter((b,i)=>done.includes(i)&&b[5]!=="step").length;
+  return `<div class="hd"><h2>${esc(x.name)}</h2><span class="meta">${esc(x.meta)}</span></div>
+  <ul class="facts">${x.facts.map(f=>`<li>${f}</li>`).join("")}</ul>
+  ${x.img?`<button class="map ${x.tall?"tall":""}" type="button" data-img="${x.img}" aria-label="Open the ${esc(x.name)} route map full size"><img src="${x.img}" alt="${esc(x.name)} route map with numbered boss stops"><span>Tap to enlarge</span></button>`:""}
+  <div class="bar"><h3>Boss order · ${ROLE[role]} notes</h3><span class="prog" id="prog">${k} of ${n} done</span><button class="btn" id="reset" type="button">Reset run</button></div>
+  <div class="bosses">${x.b.map((b,i)=>{
+    const cls=b[5]||"",R=roleNotes(x,i,b),mine=R[role];
+    const others=Object.keys(R).filter(r=>r!==role&&R[r].length);
+    return `<article class="boss ${done.includes(i)?"done":""}"><div class="num ${cls}">${esc(b[0])}</div>
+    <div class="bt"><h4>${esc(b[1])}</h4><label><input type="checkbox" id="d-${x.id}-${i}" data-i="${i}" ${done.includes(i)?"checked":""}>Done</label></div>
+    <div class="where">${esc(b[2])}</div>
+    <div>${b[3].length?`<div class="tags">${b[3].map(t=>`<span class="${/tank|Swap|Final|Enrage|Dangerous|Key|check/.test(t)?"hot":""}">${esc(t)}</span>`).join("")}</div>`:""}
+    ${mine.length?`<ul class="mine">${mine.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:(role!=="tank"&&cls!=="step"?`<p class="none">Nothing special for ${ROLE[role].toLowerCase()}s here. Follow the tank's marks.</p>`:"")}
+    ${others.length?`<details><summary>Other roles</summary>${others.map(r=>`<p class="or"><b>${ROLE[r]}</b></p><ul>${R[r].map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`).join("")}</details>`:""}</div></article>`}).join("")}</div>`;
+}
+
+const HABITS={
+tank:["Agree on the swap trigger before the pull: a debuff name and a stack count.","Back to a wall against knockbacks (Onyxia, Amethrax, Gloomlurker).","Face bosses away from the raid; most of these bosses have a frontal.","Ask for Fear Ward or a Tremor Totem by name on fear bosses.","The off-tank's first job is adds with fresh aggro."],
+heal:["Know which tank you're assigned to and who covers dispels.","Pre-shield or pre-HoT before known big hits (Rime Slam, Crystal Breaker, Dreadful Pierce).","Call out when you're low on mana instead of going quiet.","Stand where the tank's frontal and the raid's AoE can't reach you.","Ask for Innervate or Mana Tide timing before long fights."],
+dps:["Follow the skull, then X. Don't pull threat in the first few seconds.","Interrupts and add priorities win more fights than raw damage.","Move out of bad first, then go back to DPS.","Save big cooldowns for the burn phases the notes call out.","Use your class utility: decurse, CC, battle rez."]
+};
+function specView(){
+  const s=sp();
+  return `<div class="hd"><h2>${esc(specName())}</h2><span class="meta">${esc(roleLabel(s))}</span></div>
+  <section class="sec lead"><p>${esc(s.sum)}</p></section>
+  <section class="sec"><h3>${s.r==="heal"?"How to heal, in order":"Single target, in priority order"}</h3><ol class="prio">${s.pr.map((p,i)=>`<li><i>${i+1}</i><span>${esc(p)}</span></li>`).join("")}</ol><p class="note"><b>${s.r==="heal"?"Group healing":"AoE"}:</b> ${esc(s.aoe)}</p></section>
+  <div class="two"><section class="sec"><h3>Cooldowns</h3><ul>${s.cd.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></section>
+  <section class="sec"><h3>Stats</h3><p>${esc(s.st)}</p><h3 style="margin-top:14px">New in Forever</h3><p>${esc(s.nw)}</p></section></div>
+  <section class="sec"><h3>Tips</h3><ul>${s.tip.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></section>
+  <section class="sec"><h3>${ROLE[s.r]} habits for raids</h3><ul>${HABITS[s.r].map(c=>`<li>${esc(c)}</li>`).join("")}</ul></section>
+  <section class="sec"><h3>Bag check before raid</h3><ul><li>Health and mana potions${s.r==="tank"?", plus Greater Stoneshield potions for big-hit bosses":""}.</li><li>Free Action potion for roots (Bandalar casts Entangling Roots).</li><li>Resistance: Nature for Bandalar and Gloomlurker, Shadow for Anara and Kathris, Fire for Onyxia.</li><li>Forever's Natural flasks only work on Mount Hyjal, so bring them for Hyjal Summit and Barrow Deeps.</li><li>World buffs come off when you zone into a raid.</li></ul></section>
+  <p class="note">Priorities are condensed from community spec guides as of mid-December 2026. Several of them were still waiting on final level-60 numbers.</p>`;
+}
+
+function gearView(){
+  const s=sp();
+  if(s.full){
+    const own=store.get("tc-gear")||{};
+    return `<div class="hd"><h2>Pre-raid gear · ${esc(specName())}</h2><span class="meta">Tier 0.5 (Heroism) left out</span></div>
+    <p class="note" style="margin:0 0 12px">Top pick first in each slot, then alternatives. Tick what you own. Kormok's drops are left out because you can only summon him through the Tier 0.5 questline. The 440 Defense crit cap (with Anticipation 5/5) is above most pre-raid sets, so stack Defense and Stamina where you can.</p>
+    <div class="gear">${GEAR.map((g,i)=>`<section class="gs"><h4>${esc(g[0])}</h4>${g[1].map((it,j)=>{const k=i+"-"+j;return `<label class="gi ${j?"":"top"}"><input type="checkbox" id="g-${k}" data-g="${k}" ${own[k]?"checked":""}><span><b>${esc(it[0])}</b><small>${esc(it[1])}</small></span></label>`}).join("")}</section>`).join("")}</div>`;
+  }
+  const key="tc-gear-"+s.c+"-"+s.s,own=store.get(key)||{};
+  const items=[["Weapons",s.w],...s.key.map(k=>{const m=k.match(/^(.*) \((.*)\)$/);return m?[m[2][0].toUpperCase()+m[2].slice(1),m[1]]:["Item",k]})];
+  return `<div class="hd"><h2>Pre-raid gear · ${esc(specName())}</h2><span class="meta">Key pieces, no Tier 0.5</span></div>
+  <p class="note" style="margin:0 0 12px">These are the pieces that matter most for your spec, from community pre-raid lists as of mid-December 2026. Tier 0.5 set pieces and Tier 1 raid set pieces are left out. Check tooltips in game, and fill other slots with your armor type's best dungeon blues.</p>
+  <div class="gear">${items.map((it,i)=>`<section class="gs"><h4>${esc(it[0])}</h4><label class="gi top"><input type="checkbox" id="g2-${i}" data-g2="${i}" data-key="${esc(key)}" ${own[i]?"checked":""}><span><b>${esc(it[1])}</b></span></label></section>`).join("")}</div>`;
+}
+
+function goldView(){
+  const c=sp().c,list=c==="Warrior"?G:GOLDC[c]||[];
+  const max=Math.max(...list.map(g=>g.gph));
+  return `<div class="hd"><h2>Gold farming · ${esc(c)}</h2><span class="meta">Ranked by rough gold per hour</span></div>
+  <p class="note" style="margin:0 0 12px">Community estimates from early-to-mid December 2026. They vary by realm and auction house and move with hotfixes. Most instances share a 5-entries-per-hour cap.</p>
+  <div class="gold">${list.slice().sort((a,b)=>b.gph-a.gph).map(g=>`<article class="gm"><div class="row"><h4>${esc(g.n)}</h4><span class="gph">${esc(g.r)}</span></div>
+  <div class="gbar" aria-hidden="true"><i style="width:${Math.round(g.gph/max*100)}%"></i></div>
+  <div class="where">${esc(g.w)}</div><div class="tags" style="margin-top:6px">${g.t.map(t=>`<span>${esc(t)}</span>`).join("")}</div>
+  <ul>${g.h.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></article>`).join("")}</div>`;
+}
+
+const F=[["mt","Main tank"],["ot","Off-tank"],["ad","Adds"],["th","Tank healer"],["rh","Raid heals / dispels"]];
+function assign(){
+  const a=store.get("tc-assign")||{},roster=a._roster||"";
+  return `<div class="hd"><h2>Raid assignments</h2><span class="meta">Saved in this browser</span></div>
+  <section class="sec"><h3>Roster</h3><input class="fi" id="roster" data-a="_roster" value="${esc(roster)}" placeholder="Names separated by commas" aria-label="Roster">
+  <p class="note">Names here appear as suggestions in every field below.</p></section>
+  <datalist id="tanks">${roster.split(",").map(n=>n.trim()).filter(Boolean).map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+  ${Object.entries(JOBS).map(([rid,list])=>{const r=D.find(x=>x.id===rid);return `<section class="sec"><div class="bar" style="margin:0 0 10px"><h3>${esc(r.name)}</h3><span><button class="btn" type="button" data-copy="${rid}">Copy for Discord</button> <button class="btn" type="button" data-clear="${rid}">Clear</button></span></div>
+  <div class="scroll"><table class="as"><thead><tr><th>Boss</th>${F.map(f=>`<th>${f[1]}</th>`).join("")}</tr></thead><tbody>${list.map((b,i)=>{const k=rid+"-"+i,v=a[k]||{};return `<tr><td><b>${esc(b[0])}</b><small>${esc(b[1])}</small></td>${F.map(f=>`<td><input class="fi" list="tanks" id="a-${k}-${f[0]}" data-a="${k}" data-f="${f[0]}" value="${esc(v[f[0]]||"")}" aria-label="${esc(b[0])} ${f[1]}"></td>`).join("")}</tr>`}).join("")}</tbody></table></div>
+  <p class="note" id="msg-${rid}" aria-live="polite"></p></section>`}).join("")}`;
+}
+function discord(rid){
+  const a=store.get("tc-assign")||{},r=D.find(x=>x.id===rid);
+  return `**${r.name}: assignments**\n`+JOBS[rid].map((b,i)=>{const v=a[rid+"-"+i]||{};const parts=F.filter(f=>v[f[0]]).map(f=>`${f[1]} ${v[f[0]]}`).join(" · ")||"TBD";return `• ${b[0]}: ${parts}  (${b[1]})`}).join("\n");
+}
+function keys(){
+  const k=store.get("tc-keys")||{},n=KEYS.filter(x=>k[x[0]]).length,reps=["Neutral","Friendly","Honored","Revered","Exalted"];
+  return `<div class="hd"><h2>Keys & attunements</h2><span class="meta" id="kc">${n} of ${KEYS.length} done</span></div>
+  <div class="gbar" style="margin:0 0 14px"><i id="kbar" style="width:${Math.round(n/KEYS.length*100)}%;background:var(--red)"></i></div>
+  <div class="bosses">${KEYS.map(x=>`<article class="boss ${k[x[0]]?"done":""}"><div class="num">${k[x[0]]?"✓":"·"}</div><div class="bt"><h4>${esc(x[1])}</h4><label><input type="checkbox" id="k-${x[0]}" data-k="${x[0]}" ${k[x[0]]?"checked":""}>Have it</label></div><div class="where">${esc(x[2])}</div><div><ul><li>${esc(x[3])}</li></ul></div></article>`).join("")}</div>
+  <section class="sec" style="margin-top:12px"><h3>The Watchers reputation</h3><p class="note" style="margin:0 0 8px">This gates the back half of Barrow Deeps.</p>
+  <select class="fi" id="watchers" aria-label="Watchers reputation">${reps.map(r=>`<option ${k._rep===r?"selected":""}>${r}</option>`).join("")}</select></section>`;
+}
+
+function search(q){
+  q=q.toLowerCase();const hits=[];
+  D.forEach(x=>{if(x.name.toLowerCase().includes(q))hits.push({h:x.id,n:x.name,t:x.meta});x.b.forEach(b=>{if(b[1].toLowerCase().includes(q))hits.push({h:x.id,n:x.name,t:b[1]+" · "+b[2]})})});
+  SPECS.forEach(s=>{if((s.s+" "+s.c).toLowerCase().includes(q))hits.push({spec:s,n:s.s+" "+s.c,t:ROLE[s.r]+" guide"})});
+  return `<div class="hd"><h2>Results</h2><span class="meta">${hits.length} match${hits.length===1?"":"es"} for "${esc(q)}"</span></div><div class="res">${hits.map((h,i)=>h.spec?`<a href="#spec" data-pick="${esc(h.spec.c)}|${esc(h.spec.s)}"><b>${esc(h.n)}</b><br><small>${esc(h.t)} · switches your spec</small></a>`:`<a href="#${h.h}"><b>${esc(h.n)}</b><br><small>${esc(h.t)}</small></a>`).join("")||"<p>Nothing found. Try a boss like Rattlegore or a spec like Holy Priest.</p>"}</div>`;
+}
+
+function show(){
+  const id=(location.hash||"#home").slice(1);
+  const x=D.find(z=>z.id===id),v=V[id];
+  pickers();nav(x?x.id:v?id:"home");
+  $("#view").innerHTML=x?inst(x):id==="spec"?specView():id==="gear"?gearView():id==="gold"?goldView():id==="assignments"?assign():id==="keys"?keys():home();
+  if(x)store.set("tc-last",x.id);
+  $("#q").value="";
+}
+
+$("#cls").addEventListener("change",e=>{prof={c:e.target.value,s:SPECS.find(x=>x.c===e.target.value).s};store.set("wf-profile",prof);show()});
+$("#spc").addEventListener("change",e=>{prof={c:prof.c,s:e.target.value};store.set("wf-profile",prof);show()});
+$("#view").addEventListener("change",e=>{
+  const t=e.target;
+  if(t.matches('input[type=checkbox][data-i]')){const id=(location.hash||"").slice(1),x=D.find(z=>z.id===id);if(!x)return;let d=store.get("tc-done-"+id)||[];const i=+t.dataset.i;d=t.checked?[...new Set([...d,i])]:d.filter(v=>v!==i);store.set("tc-done-"+id,d);t.closest(".boss").classList.toggle("done",t.checked);const n=x.b.filter(b=>b[5]!=="step").length,k=x.b.filter((b,j)=>d.includes(j)&&b[5]!=="step").length;$("#prog").textContent=`${k} of ${n} done`}
+  if(t.dataset.g){const o=store.get("tc-gear")||{};o[t.dataset.g]=t.checked;store.set("tc-gear",o)}
+  if(t.dataset.g2){const o=store.get(t.dataset.key)||{};o[t.dataset.g2]=t.checked;store.set(t.dataset.key,o)}
+  if(t.dataset.k){const o=store.get("tc-keys")||{};o[t.dataset.k]=t.checked;store.set("tc-keys",o);t.closest(".boss").classList.toggle("done",t.checked);t.closest(".boss").querySelector(".num").textContent=t.checked?"✓":"·";const n=KEYS.filter(x=>o[x[0]]).length;$("#kc").textContent=`${n} of ${KEYS.length} done`;$("#kbar").style.width=Math.round(n/KEYS.length*100)+"%"}
+  if(t.id==="watchers"){const o=store.get("tc-keys")||{};o._rep=t.value;store.set("tc-keys",o)}
+});
+$("#view").addEventListener("input",e=>{
+  const t=e.target;if(!t.dataset.a)return;const a=store.get("tc-assign")||{};
+  if(t.dataset.a==="_roster"){a._roster=t.value;$("#tanks").innerHTML=t.value.split(",").map(n=>n.trim()).filter(Boolean).map(n=>`<option value="${esc(n)}">`).join("")}else{a[t.dataset.a]={...(a[t.dataset.a]||{}),[t.dataset.f]:t.value}}
+  store.set("tc-assign",a);
+});
+$("#view").addEventListener("click",async e=>{
+  if(e.target.closest("#reset")){store.set("tc-done-"+location.hash.slice(1),[]);show();return}
+  const pk=e.target.closest("[data-pick]");if(pk){const [c,s]=pk.dataset.pick.split("|");prof={c,s};store.set("wf-profile",prof)}
+  const m=e.target.closest(".map");if(m){$("#lbi").src=m.dataset.img;$("#lb").classList.add("on");$("#lbx").focus()}
+  const c=e.target.closest("[data-copy]"),cl=e.target.closest("[data-clear]");
+  if(c){const rid=c.dataset.copy,txt=discord(rid),msg=$("#msg-"+rid);try{await navigator.clipboard.writeText(txt);msg.textContent="Copied. Paste it into Discord."}catch(err){msg.innerHTML="";const ta=document.createElement("textarea");ta.className="fi";ta.rows=6;ta.value=txt;ta.readOnly=true;msg.append("Copy this:",ta);ta.select()}}
+  if(cl){const rid=cl.dataset.clear,a=store.get("tc-assign")||{};Object.keys(a).filter(k=>k.startsWith(rid+"-")).forEach(k=>delete a[k]);store.set("tc-assign",a);show()}
+});
+const close=()=>$("#lb").classList.remove("on");
+$("#lbx").addEventListener("click",close);
+$("#lb").addEventListener("click",e=>{if(e.target.id==="lb")close()});
+addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+$("#q").addEventListener("input",e=>{const q=e.target.value.trim();if(q.length<2){const v=e.target.value;show();$("#q").value=v;return}nav("");$("#view").innerHTML=search(q)});
+addEventListener("hashchange",show);
+addEventListener("claude:export",e=>e.detail.setRows("#view",D.flatMap(x=>x.b.map((b,i)=>{const R=roleNotes(x,i,b);return {Instance:x.name,Step:b[0],Boss:b[1],Where:b[2],Tank:R.tank.join(" "),Healer:R.heal.join(" "),DPS:R.dps.join(" ")}}))));
+show();
+}

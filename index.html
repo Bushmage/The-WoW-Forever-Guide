@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WoW Forever: Tanking Guide</title>
-<meta name="claude:search" content="A tanking companion for WoW Forever, including Blackrock Depths: pick a dungeon or raid to see an annotated route map, the boss order, and tank notes for every boss. It also has a Protection Warrior toolkit, a pre-raid gear checklist, per-boss raid tank assignment sheets you can copy to Discord, a keys and attunements tracker, and a gold-farming guide. Warrior-brown header, sidebar of instances, numbered boss cards you can tick off during a run.">
+<title>The WoW Forever Guide</title>
+<meta name="claude:search" content="The WoW Forever Guide: pick your class and spec and the site tailors itself. Annotated dungeon and raid route maps with boss notes for your role (tank, healer or DPS), a spec guide for all 27 specs with priorities, cooldowns and stats, pre-raid gear, gold farming by class, raid assignment sheets for Discord, and a keys tracker. Warrior-brown header with class and spec pickers and a sidebar of instances.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -26,15 +26,22 @@ header{background:var(--war);color:#21180f;border-bottom:4px solid var(--red);pa
 .top{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 header h1{font-size:clamp(32px,4.6vw,46px)}
 header p{margin:4px 0 0;font-size:16px}
-#q{width:min(380px,100%);height:44px;border-radius:10px;border:2px solid var(--red);padding:0 14px;background:#fff;color:#1b1a1e;font-size:16px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:end;width:min(640px,100%)}
+.ctl label{display:grid;gap:2px;font-size:13px;font-weight:700}
+.ctl select{height:44px;border-radius:10px;border:2px solid var(--red);background:#fff;color:#21180f;padding:0 8px;font-size:16px;min-width:130px}
+#q{flex:1;min-width:200px;height:44px;border-radius:10px;border:2px solid var(--red);padding:0 14px;background:#fff;color:#1b1a1e;font-size:16px}
 </style>
 <header>
   <div class="top">
     <div>
-      <h1>WoW Forever: Tanking Guide</h1>
-      <p>Routes, boss tank notes and gold farming for WoW Forever. Pick where you're going.</p>
+      <h1>The WoW Forever Guide</h1>
+      <p>Routes, boss notes, spec guides, gear and gold. Playing as <b id="who"></b>.</p>
     </div>
-    <input id="q" type="search" placeholder="Search a dungeon, raid or boss" aria-label="Search a dungeon, raid or boss" autocomplete="off">
+    <div class="ctl">
+      <label>Class<select id="cls" aria-label="Your class"></select></label>
+      <label>Spec<select id="spc" aria-label="Your spec"></select></label>
+      <input id="q" type="search" placeholder="Search a dungeon, boss or spec" aria-label="Search a dungeon, boss or spec" autocomplete="off">
+    </div>
   </div>
 </header>
 
@@ -148,7 +155,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
 .gi small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
 .fi{width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);font-size:16px}
 textarea.fi{display:block;margin-top:6px;font:14px/1.4 ui-monospace,monospace}
-table.as{width:100%;border-collapse:collapse;min-width:640px}
+table.as{width:100%;border-collapse:collapse;min-width:860px}
 .as th{text-align:left;font-size:14px;color:var(--mute);padding:6px 6px;border-bottom:1px solid var(--line)}
 .as td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
 .as td:first-child{width:34%}
@@ -156,341 +163,23 @@ table.as{width:100%;border-collapse:collapse;min-width:640px}
 .scroll{overflow-x:auto;max-width:100%}
 .sec .bar span{display:flex;flex-wrap:wrap;gap:6px}
 </style>
+<style>
+.mine{margin:8px 0 0;padding-left:18px}
+.none{margin:8px 0 0;color:var(--mute);font-size:15px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--red2);font-weight:700;font-size:15px;min-height:32px;display:flex;align-items:center}
+.or{margin:6px 0 0;font-size:14px}
+.you{background:var(--red);color:#fff;border-radius:12px;padding:18px 20px;margin-bottom:22px}
+.you div{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}.you b{font-size:24px}.you span{color:#f0dcc4}
+.you p{margin:6px 0 12px;color:#f6ead9}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}.tiles a{background:var(--war);color:#21180f;text-decoration:none;font-weight:700;padding:10px 14px;border-radius:8px;min-height:44px;display:flex;align-items:center}
+.lead p{margin:0;font-size:18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.two .sec{margin-bottom:12px}.sec p{margin:0}
+</style>
 <div id="lb" role="dialog" aria-label="Route map, full size"><button id="lbx" type="button">Close</button><img id="lbi" alt=""></div>
-<footer>Tank notes are condensed from community boss guides and dungeon walkthroughs as of mid-December 2026. Forever raids are still being hotfixed, so numbers and timings can shift. Route maps are drawn on your own DungeonJournal screenshots. A "?" means I identified that boss from its icon, so check it in game.</footer>
+<footer>Boss notes and spec guides are condensed from community guides and dungeon walkthroughs as of mid-December 2026. Forever raids are still being hotfixed, so numbers and timings can shift. Route maps are drawn on your own DungeonJournal screenshots. A "?" means I identified that boss from its icon, so check it in game.</footer>
 
-<script>
-{
-const D=[
-{id:"blackmaw-hold",g:"Dungeons",name:"Blackmaw Hold",meta:"Level 55–60 · 5 players · Azshara",img:"img/blackmaw.webp",
-facts:["Entrance: Azshara, near Timbermaw's old sealed gate","<b>Shortcut:</b> jump (or Slow Fall) off the ledge near the entrance to land by the Behemoth","Varrox's cave is also an entrance to Barrow Deeps"],
-b:[
-["1","Impaan the Imprisoner","Defiled Peak. Go east from the entrance, then up the spiral path.",[],[]],
-["2","Withermaw","Festering Grotto, the cave north-east of the main path.",[],[]],
-["3","Bonesnout the Unbroken","Bonesnout's Thicket, south-east of the Grotto.",["Kill adds first"],["He can't be damaged until all four Legashi Ritualists are dead. Clear them before you pull him."]],
-["4","Unbound Spirit","In the Hold: left down the winding corridor, across the hollow-log bridge, then the south side passage.",[],["Talk to Elder Bramblesnap to start the fight."]],
-["5","Elder Shaman Bloodmane","The wide chamber near the bottom. Go north and east with the wall on your right.",[],[]],
-["6","Clawbert + Blackmaw Behemoth","North past the Flesh-Eating Lasher, down the ramp, then right.",["2 targets"],["Kill Clawbert first. Have the off-tank or CC hold the Behemoth."]],
-["7","Varrox Bleakhoof","Drop through the sparkling hole behind the Behemoth into the pool.",["Final"],["You land right in front of him, so be ready before you jump."],"end"]
-]},
-{id:"shapers-terrace",g:"Dungeons",name:"Shaper's Terrace",meta:"Level 58–60 · 5 players · Un'Goro Crater",img:"img/shapers.webp",
-facts:["Entrance: northern pylon, Un'Goro 56, 12","Each color panel costs <b>15 Power Crystals</b> of that color","Nanaya needs all four panels activated first"],
-b:[
-["1","Cinder","Red panel at the top of the west mountain path.",["Red panel"],["Spend 15 red crystals to summon him. Fire elementals line the path up."],"opt"],
-["2","Titanosaur","Patrols the wide paved road.",[],["Clear the nearby packs before you pull, so nothing joins mid-fight."]],
-["3","Snowtalon","Blue panel in the cave behind the left waterfall.",["Blue panel"],[],"opt"],
-["4","Tor'Rel + Izha'Rel","Raptor pair on the uphill dirt path, near the gate into the mountain.",["2 targets"],["Kill Tor'Rel first."]],
-["5","Vitrix","Green panel cave to the north.",["Green panel","Dangerous"],["She can one-shot a group. Feeding the crystals is enough to progress, so you can skip the kill."],"opt"],
-["6","Direhorn Matriarch","Dirt path around the east edge of the crater.",[],[]],
-["7","Thunderhoof","Between the crater edge and the small lake, just west of the southern rim.",["Ledge"],["Stay on the path. It's easy to fall out of the instance here."]],
-["8","Venomridge","Tar pits, south of the Achromatic Crystal.",[],[]],
-["9","Bolt","Yellow panel right behind Venomridge.",["Yellow panel"],[],"opt"],
-["10","Nanaya","Back to the Pillar of Assimilation.",["Final"],["Kill the Stone Guardians at the entrance, then use the Titan Panel to summon her."],"end"]
-]},
-{id:"scholomance",g:"Dungeons",name:"Scholomance",meta:"Level 58–60 · 5 players · Caer Darrow, Western Plaguelands",img:"img/scholo.webp",tall:1,
-facts:["<b>Skeleton Key</b> opens the front door (or Pick Lock, a Truesilver Skeleton Key or a Seaforium charge)","<b>Viewing Room Key</b> drops from Rattlegore and is required","Blood of Innocents (from the Blood Steward) summons Kirtonos","Gandling only spawns after all six study bosses are dead"],
-b:[
-["1","Reliquary + Blood Steward","Floor 1. Cross the bridge, take the stairs on the left into the Reliquary.",[],["Pull patrols back to the bridge one at a time. The Blood Steward drops Blood of Innocents."]],
-["2","Kirtonos the Herald","Floor 2. The porch north of the Chamber of Summoning.",["Optional"],["Burn the Blood of Innocents at the brazier. While a player is teleported away, keep the main fight under control."],"opt"],
-["3","Jandice Barov","Floor 3. The pillar hall down the west stairs. It's a dead end.",["Optional"],["If her room is sealed, use the torch on the south wall."],"opt"],
-["4","Rattlegore","Floor 3. The Great Ossuary, down the stairs in its south-east corner.",["Key"],["Make sure someone loots the Viewing Room Key."]],
-["5","Marduk Blackpool + Vectus","Floor 2. The Viewing Room, opened with the key.",["Optional","Elite adds"],["The students are elite and most groups skip this. If you fight it, kill Vectus first. Marduk has a damage-reflecting Shadow Shield."],"opt"],
-["6","Ras Frostwhisper","Floor 4. Out the Viewing Room's south corridor, down to the far end of the Laboratory.",[],["Interrupts help."]],
-["7","Instructor Malicia","Floor 2. Back in the Viewing Room, take the east stairs to the walkway. The Coven is the south room.",[],[]],
-["8","Doctor Theolen Krastinov","Floor 2. Hall of the Damned, the east room.",[],["He speeds up at half health."]],
-["9","Lorekeeper Polkelt","Floor 2. Hall of Secrets, the north room.",[],["Volatile Infection spreads, so keep the group spread out."]],
-["10","The Ravenian","Floor 4. Take the inner stairs down, then south into the Vault of the Ravenian.",["Hits hard"],["Use a defensive cooldown early."]],
-["11","Lord Alexei Barov","Floor 4. Barov Family Vault, east of the center room.",[],["Has two skeletal guards and an Unholy Aura."]],
-["12","Lady Illucia Barov","Floor 4. The Shadow Vault, north of the center room.",["Mind control"],["She mind controls players. Be ready to CC whoever she takes."]],
-["13","Darkmaster Gandling","Floor 4. The center room, once 7–12 are dead.",["Final"],["Tank him where he stands. Ranged can use his stairs for range. He teleports players into the side rooms."],"end"]
-]},
-{id:"blackrock-depths",g:"Dungeons",name:"Blackrock Depths",meta:"Level 52–60 · 5 players · Blackrock Mountain",img:"img/brd.webp",
-facts:["<b>Shadowforge Key</b> (Dark Iron Legacy) opens shortcut doors; later runs skip the Detention Block","Prison Cell Key drops from Gerstahn","Light both Lyceum braziers to open Magmus's doors and stop respawns","Full clears take hours. Many groups split it into two runs."],
-b:[
-["L2","Lord Roccor + Houndmaster Grebmar","Level 2, on the ring above the Detention Block.",["Level 2"],["Clear both hound packs before you pull Grebmar."],"step"],
-["L2","High Interrogator Gerstahn","Level 2, inside the Detention Block.",["Fear","Level 2"],["Get Fear Ward or a Tremor Totem; dispel and interrupt. She drops the Prison Cell Key."],"step"],
-["1","Ring of the Law","Arena, at the south end of Level 1.",["Random boss"],["Beast waves come first, then one random challenger. Save a cooldown for Gorosh (Whirlwind, Mortal Strike). Ok'thor polymorphs, Anub'shiah curses and webs, Hedrum poisons."]],
-["2","Pyromancer Loregrain","Shrine of Thaurissan, behind the Ring.",[],["Kill his Scorching Totem first."]],
-["3","Warder Stilgiss + Verek","The Black Vault, after the six Dark Keepers.",["2 targets"],["Relic Coffer Keys from Dark Iron dwarves open the lockers. Opening all 12 spawns Watchman Doomgrip, who guards the Secret Safe."]],
-["4","Fineous Darkvire?","Hall of Crafting.",["Interrupt"],["Clear his whole patrol first. Interrupt his Holy Light. He drops Ironfel for the Shadowforge Key."]],
-["5","Lord Incendius","The Black Anvil.",["Knockback"],["Tank him with your back away from any edge."]],
-["6","Bael'Gar","Level 2, the far end of the Dark Iron Highway, standing in lava.",["Level 2"],["Face him away from the group and kill his spawns."],"step"],
-["7","General Angerforge","West Garrison.",["Adds"],["Clear the room first. At low health he calls adds, so be ready to AoE."]],
-["8","Golem Lord Argelmach","Manufactory, north of the West Garrison.",["Adds"],["He wakes the golems near him, so clear them first. Spread out for Chain Lightning."]],
-["9","Grim Guzzler","Hurley Blackbreath, Phalanx, Ribbly.",["Don't hit Plugger"],["Break the three kegs to bring out Hurley. Phalanx wakes after Rocknot smashes the door. Ribbly is optional (bounty quest). Never hit Plugger or the patrons, or the whole bar turns on you."]],
-["10","Ambassador Flamelash","Chamber of Enchantment.",["Adds"],["Kill the Burning Spirits before they reach him, because each one makes him stronger."]],
-["11","The Seven","Summoners' Tomb.",[],["Talk to Doom'rel to start. The seven spirits come at you one at a time. Gloom'rel's Spectral Chalice quest is here too."]],
-["12","Magmus","The Lyceum door.",["Braziers"],["Light both braziers first. Tank him away from the flame jets."]],
-["13","Emperor + Princess Moira","The Imperial Seat.",["Final","Interrupt"],["Interrupt Moira's heals. If anyone needs her for the Royal Rescue, kill the Emperor while she's alive. Otherwise most groups kill her first."],"end"]
-]},
-{id:"dire-maul-east",g:"Dungeons",name:"Dire Maul East",meta:"Level 54–60 · 5 players · Feralas",img:"img/dme.webp",
-facts:["Kill Pusillin for the <b>Crescent Key</b> (opens DM West and North)","Zevrim must die before Old Ironbark will open Alzzin's door"],
-b:[
-["1","Pusillin","Talk to him just left of the entrance, then chase him counterclockwise through The Hidden Reach.",["Crescent Key"],["Clear packs and talk to him each time he stops. He fights on the small platform up the ramp. Watch for stealthed satyrs."]],
-["2","Lethtendris + Pimgib","The side room you skipped. Hug the left wall and go up the ramp.",["2 targets"],["Kill Pimgib (the imp) first."]],
-["3","Hydrospawn","The central pool, reached by the curved hallway at the bottom of Lethtendris's ramp.",["Adds"],["He spawns Hydrolings: AoE them or ignore them. Move out of Massive Geyser."]],
-["4","Zevrim Thornhoof","Hug the right wall, through the far north doorway, then up to his altar.",[],["He teleports a random player to the altar and drains them. Drop off the south-west corner afterward to get back to the pool."]],
-["OI","Old Ironbark","The Conservatory, through the south-west door.",["Talk"],["He smashes the north door open once Zevrim is dead."],"step"],
-["5","Alzzin the Wildshaper","Up the ramp past the Warpwood Crushers.",["Final"],["Clear every Crusher on the ramp first, or they join at 35%. He shifts between satyr, wolf and treant forms."],"end"]
-]},
-{id:"dire-maul-west",g:"Dungeons",name:"Dire Maul West",meta:"Level 56–60 · 5 players · Feralas",img:"img/dmw.webp",tall:1,
-facts:["Needs the <b>Crescent Key</b> or a rogue","Five pylons hold Immol'thar: kill <b>every</b> elemental around each one","Pylon 1 garden · 2 + 3 upper court · 4 + 5 at the prison doorway"],
-b:[
-["1","Tendris Warpwood","Center of the Court of the Highborne.",["Clear first"],["Kill every patrolling Ancient in the court before you pull, or he calls them all in."]],
-["2","Tsu'zee","Corner at the bottom of the ramps, near Kalendris.",["Rare"],["If she didn't spawn, a regular trash pack is there instead."],"opt"],
-["3","Illyanna Ravenoak + Ferra","Upper court.",["2 targets"],["Kill Illyanna first, then the bear. Expect Volley, Multi-Shot and Immolation Trap."]],
-["4","Magister Kalendris","Up the ramp from the north doorway.",[],["He's a shadow priest. Shadow resistance makes it easier."]],
-["5","Immol'thar","Prison of Immol'thar, through the locked door in the center of the court.",["Pylons first"],["Attackable only once all five pylons are clear. Pull his ring patrols one at a time. Ranged kill the eyes."]],
-["6","Prince Tortheldrin","Hallway north into the Athenaeum.",["Final"],["He turns hostile once Immol'thar is dead. The quest chest is behind him."],"end"]
-]},
-{id:"dire-maul-north",g:"Dungeons",name:"Dire Maul North",meta:"Level 56–60 · 5 players · Feralas",img:"img/dmn.webp",
-facts:["Courtyard Key is in <b>Fengus's Chest</b>","Inner Door Key drops from <b>Mol'dar</b>","Tribute run: kill only King Gordok and leave the other six alive"],
-b:[
-["1","Guard Mol'dar","Patrols the first courtyard, just inside.",[],["Pull him back to the entrance, away from the guard dogs, and tank him on a wall. On a tribute run, hug the north wall past him."]],
-["2","Stomper Kreeg","Start of the second courtyard, north side.",[],["Asleep. On a tribute run, walk past and come back after the King for his drinks."]],
-["3","Guard Fengus","Patrols the middle of the second courtyard and its south ramp.",["Key"],["Loot the Courtyard Key from the chest in the center. On a tribute run, grab it while he's on the ramp."]],
-["4","Guard Slip'kik","Through the Courtyard Door and down the hallway past the bugs.",["Erratic patrol"],["Repair the Broken Trap with Frost Oil and a Thorium Widget to freeze him. Knot Thimblejack is by the fire just past him."]],
-["5","Captain Kromcrush","Blocks the last hallway before the King.",["Fear","Adds"],["Keep everyone but you behind him. Get Fear Ward or Tremor Totem. At about 50% he calls two Reavers: CC one and off-tank the other."]],
-["6","King Gordok + Cho'Rush","Gordok's Seat, through the Inner Door.",["Final"],["Full clear: kill Cho'Rush first, since he heals. Tribute run: kill the King first and keep Cho'Rush tanked; he turns friendly."],"end"]
-]},
-{id:"barrow-deeps",g:"Raids",name:"Barrow Deeps",meta:"10 players · Mount Hyjal",img:"img/barrow.webp",
-facts:["Entrances: Mount Hyjal 70, 62 · Winterspring (Kel'Theril) 51, 47 · behind Varrox in Blackmaw Hold","Back half needs the <b>Brooch of the Wardens</b>: fragments from the first five bosses plus Watchers reputation","World buffs drop when you zone in"],
-b:[
-["1","Chillhowl","First boss from the Winterspring entrance, behind frost elementals.",["2 tanks","Swap"],["Rime Slam nukes the active tank. Taunt off after each one.","Bitter Cold stacks on tanks for the whole fight and makes Rime Slam hit harder, so this is a DPS race.","Tank him in a corner so the raid can spread out of Blizzards."]],
-["2","Khalith + Broodweaver Arrax","Silken Hollow.",["1 tank","Enrage"],["You tank Arrax in the middle of the room. Khalith can't be tanked: she fixates on a player, who kites her over Arrax so the raid cleaves both.","Dreadful Pierce hits you very hard. Have a cooldown ready and call for heals.","Kill them close together. When one dies, the other enrages."]],
-["3","Amethrax","East side of the central chamber.",["2 tanks","Swap"],["One tank in front, one behind. The active tank keeps their back to a wall.","Crystal Breaker hits the front three times in a row, and every hit adds a stack of Jagged Wounds. Three stacks can kill you.","Never be in front at the same time as the other tank. Let your stacks drop before you take him back.","When an Unstable Amethyst spawns, drag the boss and the raid away from it."]],
-["4","Well of Sorrow?","West side of the central chamber. Usually the last of the open five.",["1 tank"],["No swaps; the off-tank can DPS.","Hydraulic Press is a big Frost hit on you.","Corrupted Tears spawn in threes and leave puddles when they die."]],
-["5","Elder Tangleclaw?","Lair of the Seer. The first boss if you come in from Blackmaw Hold.",["1 tank + adds"],["No swaps. The off-tank picks up Raging Rumblers from the Earth Totem; they spawn with fresh aggro and run at healers.","Totem kill order: Fire, then Air, then Water, then Earth. Break Water Totem bubbles right away.","At 30% he drops all four totems at once.","Chain Lightning jumps between players 5 yards apart, so the raid spreads out."]],
-["→","Locked door: bosses 6–9","Central chamber door, opened with the Brooch.",["Behind door"],["Del'lynar Songwood, Ravus and Darlissa, Sonya Darkhallow, and the secret boss Umbrinoth. Tank notes to come once you send those maps."],"step"]
-]},
-{id:"hyjal-summit",g:"Raids",name:"Hyjal Summit",meta:"20 players · Mount Hyjal, near Nordrassil",img:"img/hyjal.webp",
-facts:["Entrance around 89, 32 by the Summit of Eternity","Bandalar opens three wings: <b>north</b> Undergrove, <b>east</b> Verdant Labyrinth, <b>south</b> Southern Peaks","Clear all three wings to open the circle under Bandalar"],
-b:[
-["1","Bandalar, Summit Guardian","The Rootspire.",["2 tanks","Nature"],["Main tank turns him away. Only you stand in front: Wild Slash is a 15-yard Nature cone.","The off-tank gathers the seven Treants from each Force of Nature so they die to AoE before the next wave.","Nature resistance for the raid helps."]],
-["2","Old Gloomlurker","North path, Undergrove lake.",["2 tanks","Knockback"],["Go in first to find him in the mist and grab him.","His knockback can throw you out of sight, so plan where you'll land.","The off-tank holds the Foglurker, which hits hard and needs its own healer.","Leaving the water resets the fight."]],
-["3","Gharalis the Abyssal","Undergrove, Level 2.",["2 tanks","Swap"],["He can't be targeted until the raid places all the Pearls of Elune on the pedestals. Then tank him in the center of the platform.","Swap on Vicious Bite, a 20-second bleed.","At 0% Kathris appears in the center. A tank grabs her until she possesses Gharalis for round two, when he takes 20% more damage."]],
-["4","Kathris the Haunted","Deeper in the Undergrove. Ends the wing.",["1 tank","DPS check"],["Drag her to the edge before each Soul Tether, so her teleport to the center lands away from the raid.","Shrouding Bolt hits you for Shadow, and each stack doubles the next one. Keep a backup taunt (a feral druid works) ready.","Fear Ward or Tremor Totem for Aura of Fear."]],
-["5","Ancient of Decay","East path, Verdant Labyrinth entrance.",["2 tanks","Swap"],["Rotting Breath is a frontal that stacks -25% healing taken. Swap so your stacks can fall off; only the active tank in front.","Move the moment Putrefaction starts casting, because mushrooms spawn where people stood. Spore-Scarred stacks make you extra vulnerable."]],
-["6","Time-Lost Battalion","Deeper in the Labyrinth.",["2 tanks","Adds"],["Three bosses rotate in twice: Vaelorian, Basaltus, Astraea. Each leaves at about 40%.","Vaelorian's Chaos Brand drops fel fire under you. Keep moving along the outer edge.","The second tank grabs Basaltus as Vaelorian nears 50%. Stay out of the Boulder Toss lane.","Astraea's Phasic Rend stacks on her tank and explodes raid-wide when it ends.","Round up the adds (three at a time) for cleave."]],
-["7","Sylvestris Dusksong + Stormwraith","End of the Labyrinth, by Aviana's Nest.",["2 tanks","Knockback"],["They share one health pool.","Charged Shot knocks the active tank back, so the other tank taunts immediately.","Rupture is a bleed on the tank. They merge at about 60%.","A Summit Hippogryph nearby flies you back to the Rootspire."]],
-["8","Anara Chillwind","South path, Southern Peaks.",["2 tanks","Swap"],["When you get Lunar Fire or Umbral Fire, the other tank taunts. Run more than 20 yards from the group before the debuff ends or is dispelled.","Don't hit her while a Bulwark shield is up; it drains mana.","Shadow resistance for the raid helps."]],
-["9","Elder Minderel?","Further into the Southern Peaks.",["2+ tanks","Adds"],["He takes no damage until the bear Ala'ro is healed to full.","Pick up the Druid of the Claw bears, Blackthorne Sentinels, and Druids of the Talon once they rush the raid.","Faerie Fire on you means swap. Stay out of his front; Cyclone sends a tornado that way."]],
-["10","Tracker Stillwind?","End of the Southern Peaks.",["Bleed"],["Detailed tank notes aren't out yet. Serrated Barb is a big hit plus a heavy bleed, so its target needs healing right away. Keep the middle clear for Howling Wind."]],
-["11","Council of Thorns","Rootspire, down through the circle under Bandalar.",["4 tanks"],["Four druids sharing one health pool. Give each one a tank and mark them.","Interrupt Tranquility, move out of Hurricane, and keep tank cooldowns rolling."]],
-["12","Nythus the Dreambound","Rootspire.",[],["Unstable Dream gives haste and mana regen, but everyone takes 15% more damage. Kill the brambles. Few tank notes are out yet."]],
-["13","The Wild King","Rootspire.",["Final?"],["In Wild Form he casts Chain Lightning on the main tank and it jumps, so stay well away from the raid. A Grounding Totem can eat a cast.","Stay out of Assimilation pools. Save cooldowns for Wild Form.","Guides disagree on whether he or Nythus is the last boss."],"end"]
-]},
-{id:"onyxias-lair",g:"Raids",name:"Onyxia's Lair",meta:"40 players · Dustwallow Marsh",
-facts:["Needs the Drakefire Amulet","Forever change: <b>she can be taunted</b> and has no fire immunity","Bring 2–3 tanks: one for her, one or two for whelps"],
-b:[
-["P1","Phase 1 (100–65%)","Ground phase.",["Back to wall"],["Run in, turn her away, and drag her to the back wall. Everyone else stands at her sides.","Knock Away cuts your threat by 25%. The wall stops the knockback but not the threat loss, so ask DPS to hold back early."],"step"],
-["P2","Phase 2: air","She flies.",["Whelps"],["Whelp tanks go to the egg caves and round whelps up as they hatch. More keep coming all phase.","Fireball hits the highest-threat player and wipes their threat."],"step"],
-["P3","Phase 3 (40%)","She lands.",["Fear"],["Pick her up and drag her back to the phase-1 spot. Stand between the lava fissures.","Knock Away is back, so build a real threat lead.","Bellowing Roar fears the raid. Get Fear Ward on you and Tremor Totems down."],"end"],
-["!","Onyxian Warders","Trash on the way in.",["Fire Nova"],["There are four; pull them one at a time. Melee wait for the first Fire Nova."],"step"]
-]}
-];
-
-
-const BIS={id:"gear",g:"Tank toolkit",name:"Pre-raid gear",meta:"Per-slot picks without Tier 0.5"};
-const AS={id:"assignments",g:"Tank toolkit",name:"Raid assignments",meta:"Fill in tanks per boss, copy to Discord"};
-const KY={id:"keys",g:"Tank toolkit",name:"Keys & attunements",meta:"Track what you've unlocked"};
-const GEAR=[
-["Head",[["Lionheart Helm","Blacksmithing"],["Enchanted Thorium Helm","Blacksmithing"],["Helm of the Executioner","Baron Rivendare, Stratholme"]]],
-["Neck",[["Horn of Ve'han","Quest: Work Well Done, Mount Hyjal"],["Beads of Ogre Might","Quest: Falrin's Vendetta, Dire Maul"]]],
-["Shoulders",[["Lightforge Spaulders","The Beast, Upper Blackrock Spire"],["Darkspear Spaulders","Darkspear Raiders reputation, Exalted"],["Shoulders of Glory","Blacksmithing"]]],
-["Back",[["Stalwart Cloak","Pix Xizzix, 75 Tarnished Undermine Real"],["Shifting Cloak","Leatherworking"],["Cloak of the Tidemistress","Tidemistress Ca'zass, Alcaz Prison"]]],
-["Chest",[["Breastplate of the Chromatic Flight","Quest, Western Plaguelands"],["Deathbone Chestplate","Scholomance"],["Burnished Pridescales","Unbound Spirit, Blackmaw Hold"]]],
-["Wrists",[["Spike Crested Bracers","Bonesnout, Blackmaw Hold"],["Gargantuan Wristguards","Titanosaur, Shaper's Terrace"],["Battleborn Armbraces","Rend Blackhand, Upper Blackrock Spire"]]],
-["Hands",[["Raider Gauntlets","Darkspear Raiders reputation, Exalted"],["Voone's Vice Grips","Quest: Maxwell's Mission, Blackrock Spire"],["Stronghold Gauntlets","Blacksmithing"]]],
-["Waist",[["Brigam Girdle","General Drakkisath, Upper Blackrock Spire"],["Handcrafted Mastersmith Girdle","Goraluk Anvilcrack, Blackrock Spire"],["Deathbone Girdle","Scholomance"]]],
-["Legs",[["Titanic Leggings","Blacksmithing"],["Deathbone Legguards","Scholomance"],["Blademaster Leggings","The Beast, Upper Blackrock Spire"]]],
-["Feet",[["Greaves of Glory","Blacksmithing"],["Windreaver Greaves","Kirtonos, Scholomance"],["Deathbone Sabatons","Scholomance"]]],
-["Ring",[["Ring of Awareness","Pix Xizzix, 75 Tarnished Undermine Real"],["Blackstone Ring","Princess Theradras, Maraudon"]]],
-["Ring",[["Venomvessel Ring","Venomridge, Shaper's Terrace"],["Tarnished Elven Ring","Cho'Rush, Dire Maul North"],["Magni's Will","Quest: The Princess's Surprise, Blackrock Depths"]]],
-["Trinket",[["Royal Seal of Eldre'Thalas","Warrior quest: Codex of Defense, Dire Maul"],["Adaptive Combat Assistant","Pix Xizzix, 125 Tarnished Undermine Real"]]],
-["Trinket",[["Smolderweb's Eye","Mother Smolderweb, Lower Blackrock Spire"],["Cleansed Vilebranch Medallion","Quest: Saving Sharpbeak, The Hinterlands (Horde: Rune of the Guard Captain)"]]],
-["Main hand",[["Felstriker","Rend Blackhand, Upper Blackrock Spire"],["Greenhammer","Blacksmithing"],["Quel'Serrar","Quest: The Forging of Quel'Serrar, Onyxia's Lair"]]],
-["Shield",[["Draconian Deflector","General Drakkisath, Upper Blackrock Spire"],["Evergreen Shield","Blacksmithing"],["Observer's Shield","Cho'Rush, Dire Maul North"]]],
-["Ranged",[["Gorewood Bow","Quest: The Scarlet Oracle, Demetria, Eastern Plaguelands"],["Satyr's Bow","Zevrim Thornhoof, Dire Maul East"],["Deep Jungle Rifle","Thunderhoof, Shaper's Terrace"]]]
-];
-const JOBS={
-"barrow-deeps":[["Chillhowl","Taunt after every Rime Slam; tank in a corner"],["Khalith + Arrax","MT holds Arrax mid-room; kiter drags Khalith over"],["Amethrax","One front, one behind, back to wall; swap once Jagged Wounds drops"],["Well of Sorrow","Single tank; OT can DPS"],["Elder Tangleclaw","OT grabs Raging Rumblers off healers"]],
-"hyjal-summit":[["Bandalar","OT gathers the 7 Treants each Force of Nature"],["Old Gloomlurker","OT holds the Foglurker"],["Gharalis the Abyssal","Swap on Vicious Bite; grab Kathris at 0%"],["Kathris the Haunted","Single tank; backup taunt ready for Shrouding Bolt"],["Ancient of Decay","Swap on Rotting Breath stacks"],["Time-Lost Battalion","OT takes Basaltus as Vaelorian nears 50%"],["Sylvestris + Stormwraith","Taunt the moment Charged Shot knocks MT back"],["Anara Chillwind","Swap on Lunar/Umbral Fire; debuffed tank runs 20 yd out"],["Elder Minderel","Swap on Faerie Fire; pick up bears and Sentinels"],["Tracker Stillwind","Plan on the night"],["Council of Thorns","One tank per druid (4)"],["Nythus the Dreambound","Plan on the night"],["The Wild King","MT stays away from the raid in Wild Form"]],
-"onyxias-lair":[["Onyxia","MT on her, back wall; whelp tanks at the egg caves; re-grab her on landing"]]
-};
-const KEYS=[
-["crescent","Crescent Key","Kill Pusillin in Dire Maul East.","Opens the doors into Dire Maul West and North."],
-["skeleton","Skeleton Key","Long quest chain (different start for Alliance and Horde).","Opens Scholomance's front door."],
-["shadowforge","Shadowforge Key","Quest: Dark Iron Legacy. Kill Fineous Darkvire for Ironfel, then put it on Franclorn's monument.","Opens Blackrock Depths' shortcut doors so you can skip the Detention Block."],
-["ascension","Seal of Ascension","Quest chain that starts in Lower Blackrock Spire.","Opens Upper Blackrock Spire. The Classic version is three gems from Lower Spire bosses; check the Forever steps in game."],
-["city","Key to the City","Drops in Stratholme.","Opens Stratholme's side gate."],
-["drakefire","Drakefire Amulet","Onyxia attunement chain (different for Alliance and Horde).","Lets you into Onyxia's Lair."],
-["brooch","Brooch of the Wardens","Fragments from the first five Barrow Deeps bosses, plus Watchers reputation.","Opens the locked door to Barrow Deeps bosses 6 to 9."]
-];
-const TK={id:"toolkit",g:"Tank toolkit",name:"Prot Warrior toolkit",meta:"Rotation, cooldowns, pulls and prep"};
-const GOLD={id:"gold",g:"Tank toolkit",name:"Gold farming",meta:"What Prot and Fury/Prot Warriors farm"};
-
-const G=[
-{n:"Krol'dok Stronghold full clear",gph:50,r:"45–55g/hr (up to ~60 in very good gear)",w:"Riverglades, cave portal at 37.5, 37.2 · level 60 solo",t:["Fury/Prot hybrid","1 run/hr"],h:["Build: 31 Fury / 20 Prot with a shield. Key talents include Gore Drinker, Bloodthirst, Shield Specialization, Master of Defense and Vanguard.","Gear: a high block-value shield (about 150; Barrier or Skullflame Shield), a fast one-hander, Ankh of Life.","Pull two packs at a time. Boss order: Grox, Zarmok (opens the gate), Ashka, Nar'gurk, the wooden bridge, Toof, Overlord Mugg. Kill Twilight Peons first.","Money is mostly vendor loot plus BoE Krol'dok Warplate (legs, shoulders, gloves) for the AH.","After Mugg, jump in the river to exit fast and reset as leader from outside. Mugg sometimes drops a key that opens a shortcut door."]},
-{n:"Maraudon boss loop",gph:52,r:"~50–55g/hr reported (peaks near 70)",w:"Desolace, entrance 29.5, 57.8 · level 58–60",t:["Fury/Prot hybrid","5 entries/hr"],h:["Kill Landslide, Princess and Rotgrip; about 10 minutes a run, so you'll hit the 5-entries-per-hour cap.","Use the Scepter of Celebras to port to the waterfall.","Gore Drinker helps. Switch to dual-wield for Tinkerer Gizlock. Aim for about 5,000 buffed HP."]},
-{n:"Blackmaw Hold furbolg clear",gph:38,r:"~38g/hr estimate",w:"Azshara, tunnel at 38.7, 33.4 · level 60",t:["Fury/Prot + Vanguard","Block 100+"],h:["Needs 100+ block value.","Route A clears to the bridge and its boss; route B goes to the druid cave.","Keep Headhunters in melee range. Don't pull Champions near other packs."]},
-{n:"Winterspring open world",gph:43,r:"~43g/hr estimate at Frostwhisper Gorge",w:"Frostwhisper Gorge and Frostsaber Rock, Winterspring",t:["Any spec","No lockouts"],h:["Pure vendor value is lower (about 15g/hr), so the rest is AH drops.","Other warrior favorites with no lockouts: Tyr's Hand (Eastern Plaguelands) and the Silithus elementals for Elemental Earth."]},
-{n:"Tank level-60 five-mans",gph:20,r:"Your share of ~60–135g boss loot per clear",w:"Stratholme, Scholomance, Blackrock Spire, Dire Maul",t:["Group","Fast invites"],h:["Tanks get invites fastest, and it gears you while you earn.","Dire Maul can drop the Codex of Defense.","A DM North tribute run adds the Gordok chest and buffs."]},
-{n:"Thorium and Dark Iron mining",gph:26,r:"~26g/hr estimate",w:"Winterspring, Un'Goro, Burning Steppes, Searing Gorge",t:["Gathering","Any spec"],h:["Mining 245 for Thorium, 230 plus a quest for Dark Iron.","Rich Thorium Veins also give Arcane Crystals.","Pair Mining with Blacksmithing or Engineering: every melee class buys stones, and warriors and paladins buy plate."]},
-{n:"Shadowfang Keep big pull",gph:22,r:"~19–30g/hr",w:"Silverpine Forest, entrance 44.8, 67.8 · level 60",t:["Prot AoE","5 entries/hr"],h:["Gather most of the trash into one pull and hold it in a corner with Thunder Clap, Cleave and Revenge.","Runs take 6–7 minutes, so you'll hit the hourly entry cap."]}
-];
-
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const all=[...D,TK,BIS,AS,KY,GOLD];
-const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-
-function nav(cur){
-  const groups=["Dungeons","Raids","Tank toolkit"];
-  $("#nav").innerHTML=`<a href="#home" ${cur==="home"?'aria-current="page"':""}>Home</a>`+groups.map(g=>`<h4>${g}</h4>`+all.filter(x=>x.g===g).map(x=>`<a href="#${x.id}" ${x.id===cur?'aria-current="page"':""}>${esc(x.name)}<small>${x.b?x.b.length:""}</small></a>`).join("")).join("");
-}
-
-function home(){
-  const card=x=>`<a class="card" href="#${x.id}"><img src="${x.img}" alt="" loading="lazy"><div><b>${esc(x.name)}</b><small>${esc(x.meta)}</small></div></a>`;
-  const last=store.get("tc-last");
-  const lx=all.find(x=>x.id===last);
-  return `<div class="home">${lx?`<p class="note" style="margin:0 0 10px">Last opened: <a href="#${lx.id}">${esc(lx.name)}</a></p>`:""}
-  <h2>Dungeons</h2><div class="grid">${D.filter(x=>x.g==="Dungeons").map(card).join("")}</div>
-  <h2>Raids</h2><div class="grid">${D.filter(x=>x.g==="Raids").map(x=>x.img?card(x):`<a class="card plain" href="#${x.id}"><b>${esc(x.name)}</b><br><small>${esc(x.meta)} · phase notes</small></a>`).join("")}</div>
-  <h2>Toolkit</h2><div class="grid"><a class="card plain" href="#toolkit"><b>Prot Warrior toolkit</b><br><small>Rotation, cooldowns, pulls, consumables</small></a><a class="card plain" href="#gear"><b>Pre-raid gear</b><br><small>Per-slot picks, no Tier 0.5</small></a><a class="card plain" href="#assignments"><b>Raid assignments</b><br><small>Tank sheets for every raid boss</small></a><a class="card plain" href="#keys"><b>Keys & attunements</b><br><small>Checklist plus Watchers rep</small></a><a class="card plain" href="#gold"><b>Gold farming</b><br><small>7 methods ranked by gold per hour</small></a></div></div>`;
-}
-
-function inst(x){
-  const done=store.get("tc-done-"+x.id)||[];
-  const n=x.b.filter(b=>!["step"].includes(b[5])).length;
-  const k=x.b.filter((b,i)=>done.includes(i)&&b[5]!=="step").length;
-  return `<div class="hd"><h2>${esc(x.name)}</h2><span class="meta">${esc(x.meta)}</span></div>
-  <ul class="facts">${x.facts.map(f=>`<li>${f}</li>`).join("")}</ul>
-  ${x.img?`<button class="map ${x.tall?"tall":""}" type="button" data-img="${x.img}" aria-label="Open the ${esc(x.name)} route map full size"><img src="${x.img}" alt="${esc(x.name)} route map with numbered boss stops"><span>Tap to enlarge</span></button>`:""}
-  <div class="bar"><h3>Boss order and tank notes</h3><span class="prog" id="prog">${k} of ${n} done</span><button class="btn" id="reset" type="button">Reset run</button></div>
-  <div class="bosses">${x.b.map((b,i)=>{
-    const cls=b[5]||"";
-    return `<article class="boss ${done.includes(i)?"done":""}"><div class="num ${cls}">${esc(b[0])}</div>
-    <div class="bt"><h4>${esc(b[1])}</h4><label><input type="checkbox" id="d-${x.id}-${i}" data-i="${i}" ${done.includes(i)?"checked":""}>Done</label></div>
-    <div class="where">${esc(b[2])}</div>
-    <div>${b[3].length?`<div class="tags">${b[3].map(t=>`<span class="${/tank|Swap|Final|Enrage|Dangerous|Key|check/.test(t)?"hot":""}">${esc(t)}</span>`).join("")}</div>`:""}
-    ${b[4].length?`<ul>${b[4].map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:""}</div></article>`}).join("")}</div>`;
-}
-
-function toolkit(){
-  const pr=["Shield Block whenever it's ready. It's off the global cooldown, so press it freely.","Revenge.","Shield Slam.","Sunder Armor while it's under 5 stacks or about to expire.","Keep Battle Shout, Thunder Clap and Demoralizing Shout up.","Sunder Armor as filler.","Heroic Strike when you're above 40 rage."];
-  return `<div class="hd"><h2>Prot Warrior toolkit</h2><span class="meta">${esc(TK.meta)}</span></div>
-  <section class="sec"><h3>Single target, in priority order</h3><ol class="prio">${pr.map((p,i)=>`<li><i>${i+1}</i><span>${esc(p)}</span></li>`).join("")}</ol>
-  <p class="note">On packs, Thunder Clap moves up to second and Cleave replaces Heroic Strike above 50 rage.</p></section>
-  <section class="sec"><h3>Pull prep</h3><ul><li>Bloodrage about 10 seconds before the pull, then Battle Shout so the buff is up when you engage. Skip the shout if it still has plenty of time left.</li><li>Rend is light on threat. Only use it once you have a solid lead.</li><li>Mark skull and X before every pull, and say which pack you're taking next.</li><li>Line-of-sight casters around a corner so they come to you instead of spreading.</li></ul></section>
-  <section class="sec"><h3>Cooldowns</h3><ul><li><b>Shield Wall</b>: your big save. 15-minute base cooldown, 4 minutes with Improved Shield Wall.</li><li><b>Last Stand</b>: +30% max health for 20 seconds, every 3 minutes. Use it before a known big hit (Dreadful Pierce, Crystal Breaker, Rime Slam).</li><li><b>Retaliation</b>: swap to Battle Stance on the run-in, pop it, then back to Defensive.</li><li><b>Recklessness</b>: makes you take more damage. Warn your healers first.</li></ul></section>
-  <section class="sec"><h3>Raid tanking habits</h3><ul><li>Agree on the swap trigger before the pull: a debuff name and a stack count. Taunt on that, not on feel.</li><li>Back to a wall against any knockback (Onyxia, Amethrax, Gloomlurker).</li><li>Face the boss away from the raid: Wild Slash, Rotting Breath, Crystal Breaker and Cyclone all hit the front.</li><li>When a boss has a fear (Kromcrush, Kathris, Onyxia), ask for Fear Ward or a Tremor Totem by name.</li><li>Off-tank's first job is adds with fresh aggro: Treants, Rumblers, Foglurker, Reavers.</li></ul></section>
-  <section class="sec"><h3>Bag check before raid</h3><ul><li>Healing potions, plus Greater Stoneshield potions for big-hit bosses.</li><li>Free Action potion for roots (Bandalar casts Entangling Roots).</li><li>Resistance gear or potions: Nature for Bandalar and Gloomlurker, Shadow for Anara and Kathris, Fire for Onyxia.</li><li>Forever adds new Natural flasks that only work on Mount Hyjal. Bring them for Hyjal Summit and Barrow Deeps.</li><li>World buffs come off when you zone into a raid, so don't spend time collecting them for raid night.</li></ul></section>`;
-}
-
-function gold(){
-  const max=Math.max(...G.map(g=>g.gph));
-  return `<div class="hd"><h2>Gold farming</h2><span class="meta">Ranked by rough gold per hour</span></div>
-  <p class="note" style="margin:0 0 12px">Figures are community estimates from early-to-mid December 2026. They vary by realm and AH and move with hotfixes (Iron Grenade vendor prices have already been cut, for example). Most instances share a 5-entries-per-hour cap.</p>
-  <div class="gold">${G.map(g=>`<article class="gm"><div class="row"><h4>${esc(g.n)}</h4><span class="gph">${esc(g.r)}</span></div>
-  <div class="gbar" aria-hidden="true"><i style="width:${Math.round(g.gph/max*100)}%"></i></div>
-  <div class="where">${esc(g.w)}</div><div class="tags" style="margin-top:6px">${g.t.map(t=>`<span>${esc(t)}</span>`).join("")}</div>
-  <ul>${g.h.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></article>`).join("")}</div>`;
-}
-
-
-function gear(){
-  const own=store.get("tc-gear")||{};
-  return `<div class="hd"><h2>Pre-raid gear</h2><span class="meta">Tier 0.5 (Heroism) left out</span></div>
-  <p class="note" style="margin:0 0 12px">Each slot has the top pick first, then alternatives. Tick what you own. I left out Kormok's drops because you can only summon him through the Tier 0.5 questline. The 440 Defense crit cap (with Anticipation 5/5) is above what most pre-raid sets reach, so stack Defense and Stamina where you can. Picks come from community lists as of early December 2026; check tooltips in game.</p>
-  <div class="gear">${GEAR.map((g,i)=>`<section class="gs"><h4>${esc(g[0])}</h4>${g[1].map((it,j)=>{const k=i+"-"+j;return `<label class="gi ${j?"":"top"}"><input type="checkbox" id="g-${k}" data-g="${k}" ${own[k]?"checked":""}><span><b>${esc(it[0])}</b><small>${esc(it[1])}</small></span></label>`}).join("")}</section>`).join("")}</div>`;
-}
-function assign(){
-  const a=store.get("tc-assign")||{};
-  const roster=a._roster||"";
-  return `<div class="hd"><h2>Raid assignments</h2><span class="meta">Saved in this browser</span></div>
-  <section class="sec"><h3>Tank roster</h3><input class="fi" id="roster" data-a="_roster" value="${esc(roster)}" placeholder="Names separated by commas, e.g. Kyle, Thornn, Bramble" aria-label="Tank roster">
-  <p class="note">Names you add here appear as suggestions in every field below.</p></section>
-  <datalist id="tanks">${roster.split(",").map(n=>n.trim()).filter(Boolean).map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
-  ${Object.entries(JOBS).map(([rid,list])=>{const r=D.find(x=>x.id===rid);return `<section class="sec"><div class="bar" style="margin:0 0 10px"><h3>${esc(r.name)}</h3><span><button class="btn" type="button" data-copy="${rid}">Copy for Discord</button> <button class="btn" type="button" data-clear="${rid}">Clear</button></span></div>
-  <div class="scroll"><table class="as"><thead><tr><th>Boss</th><th>Main tank</th><th>Off-tank</th><th>Adds / extra</th></tr></thead><tbody>${list.map((b,i)=>{const k=rid+"-"+i,v=a[k]||{};return `<tr><td><b>${esc(b[0])}</b><small>${esc(b[1])}</small></td>${["mt","ot","ad"].map(f=>`<td><input class="fi" list="tanks" id="a-${k}-${f}" data-a="${k}" data-f="${f}" value="${esc(v[f]||"")}" aria-label="${esc(b[0])} ${f==="mt"?"main tank":f==="ot"?"off-tank":"adds"}"></td>`).join("")}</tr>`}).join("")}</tbody></table></div>
-  <p class="note" id="msg-${rid}" aria-live="polite"></p></section>`}).join("")}`;
-}
-function keys(){
-  const k=store.get("tc-keys")||{};
-  const n=KEYS.filter(x=>k[x[0]]).length;
-  const reps=["Neutral","Friendly","Honored","Revered","Exalted"];
-  return `<div class="hd"><h2>Keys & attunements</h2><span class="meta" id="kc">${n} of ${KEYS.length} done</span></div>
-  <div class="gbar" style="margin:0 0 14px"><i id="kbar" style="width:${Math.round(n/KEYS.length*100)}%;background:var(--red)"></i></div>
-  <div class="bosses">${KEYS.map(x=>`<article class="boss ${k[x[0]]?"done":""}"><div class="num">${k[x[0]]?"✓":"·"}</div><div class="bt"><h4>${esc(x[1])}</h4><label><input type="checkbox" id="k-${x[0]}" data-k="${x[0]}" ${k[x[0]]?"checked":""}>Have it</label></div><div class="where">${esc(x[2])}</div><div><ul><li>${esc(x[3])}</li></ul></div></article>`).join("")}</div>
-  <section class="sec" style="margin-top:12px"><h3>The Watchers reputation</h3><p class="note" style="margin:0 0 8px">This gates the back half of Barrow Deeps.</p>
-  <select class="fi" id="watchers" aria-label="Watchers reputation">${reps.map(r=>`<option ${k._rep===r?"selected":""}>${r}</option>`).join("")}</select></section>`;
-}
-function discord(rid){
-  const a=store.get("tc-assign")||{},r=D.find(x=>x.id===rid);
-  return `**${r.name}: tank assignments**\n`+JOBS[rid].map((b,i)=>{const v=a[rid+"-"+i]||{};const parts=[v.mt&&`MT ${v.mt}`,v.ot&&`OT ${v.ot}`,v.ad&&`Adds ${v.ad}`].filter(Boolean).join(" · ")||"TBD";return `• ${b[0]}: ${parts}  (${b[1]})`}).join("\n");
-}
-function search(q){
-  q=q.toLowerCase();
-  const hits=[];
-  all.forEach(x=>{
-    if(x.name.toLowerCase().includes(q))hits.push({x,t:x.meta});
-    (x.b||[]).forEach(b=>{if(b[1].toLowerCase().includes(q))hits.push({x,t:b[1]+" · "+b[2]})});
-  });
-  G.forEach(g=>{if(g.n.toLowerCase().includes(q)||g.w.toLowerCase().includes(q))hits.push({x:GOLD,t:g.n})});
-  return `<div class="hd"><h2>Results</h2><span class="meta">${hits.length} match${hits.length===1?"":"es"} for "${esc(q)}"</span></div><div class="res">${hits.map(h=>`<a href="#${h.x.id}"><b>${esc(h.x.name)}</b><br><small>${esc(h.t)}</small></a>`).join("")||"<p>Nothing found. Try a boss name like Rattlegore or Bandalar.</p>"}</div>`;
-}
-
-function show(){
-  const id=(location.hash||"#home").slice(1);
-  const x=all.find(z=>z.id===id);
-  nav(x?x.id:"home");
-  $("#view").innerHTML=!x?home():x===TK?toolkit():x===GOLD?gold():x===BIS?gear():x===AS?assign():x===KY?keys():inst(x);
-  if(x)store.set("tc-last",x.id);
-  $("#q").value="";
-}
-
-$("#view").addEventListener("change",e=>{
-  const c=e.target;if(!c.matches('input[type=checkbox][data-i]'))return;
-  const id=(location.hash||"").slice(1),x=D.find(z=>z.id===id);if(!x)return;
-  let d=store.get("tc-done-"+id)||[];const i=+c.dataset.i;
-  d=c.checked?[...new Set([...d,i])]:d.filter(v=>v!==i);store.set("tc-done-"+id,d);
-  c.closest(".boss").classList.toggle("done",c.checked);
-  const n=x.b.filter(b=>b[5]!=="step").length,k=x.b.filter((b,j)=>d.includes(j)&&b[5]!=="step").length;
-  $("#prog").textContent=`${k} of ${n} done`;
-});
-$("#view").addEventListener("click",e=>{
-  if(e.target.closest("#reset")){const id=location.hash.slice(1);store.set("tc-done-"+id,[]);show();return}
-  const m=e.target.closest(".map");if(m){$("#lbi").src=m.dataset.img;$("#lb").classList.add("on");$("#lbx").focus()}
-});
-const close=()=>$("#lb").classList.remove("on");
-$("#lbx").addEventListener("click",close);
-$("#lb").addEventListener("click",e=>{if(e.target.id==="lb")close()});
-addEventListener("keydown",e=>{if(e.key==="Escape")close()});
-$("#q").addEventListener("input",e=>{const q=e.target.value.trim();if(q.length<2){show();$("#q").value=e.target.value;return}nav("");$("#view").innerHTML=search(q)});
-
-$("#view").addEventListener("input",e=>{
-  const t=e.target;
-  if(t.dataset.a){const a=store.get("tc-assign")||{};if(t.dataset.a==="_roster"){a._roster=t.value}else{a[t.dataset.a]={...(a[t.dataset.a]||{}),[t.dataset.f]:t.value}}store.set("tc-assign",a);
-    if(t.id==="roster"){$("#tanks").innerHTML=t.value.split(",").map(n=>n.trim()).filter(Boolean).map(n=>`<option value="${esc(n)}">`).join("")}}
-});
-$("#view").addEventListener("change",e=>{
-  const t=e.target;
-  if(t.dataset.g){const o=store.get("tc-gear")||{};o[t.dataset.g]=t.checked;store.set("tc-gear",o)}
-  if(t.dataset.k){const o=store.get("tc-keys")||{};o[t.dataset.k]=t.checked;store.set("tc-keys",o);t.closest(".boss").classList.toggle("done",t.checked);t.closest(".boss").querySelector(".num").textContent=t.checked?"✓":"·";const n=KEYS.filter(x=>o[x[0]]).length;$("#kc").textContent=`${n} of ${KEYS.length} done`;$("#kbar").style.width=Math.round(n/KEYS.length*100)+"%"}
-  if(t.id==="watchers"){const o=store.get("tc-keys")||{};o._rep=t.value;store.set("tc-keys",o)}
-});
-$("#view").addEventListener("click",async e=>{
-  const c=e.target.closest("[data-copy]"),cl=e.target.closest("[data-clear]");
-  if(c){const rid=c.dataset.copy,txt=discord(rid),m=$("#msg-"+rid);
-    try{await navigator.clipboard.writeText(txt);m.textContent="Copied. Paste it into Discord."}
-    catch(err){m.innerHTML="";const ta=document.createElement("textarea");ta.className="fi";ta.rows=6;ta.value=txt;ta.readOnly=true;m.append("Copy this:",ta);ta.select()}}
-  if(cl){const rid=cl.dataset.clear,a=store.get("tc-assign")||{};Object.keys(a).filter(k=>k.startsWith(rid+"-")).forEach(k=>delete a[k]);store.set("tc-assign",a);show()}
-});
-addEventListener("hashchange",show);
-addEventListener("claude:export",e=>e.detail.setRows("#view",D.flatMap(x=>x.b.map(b=>({Instance:x.name,Step:b[0],Boss:b[1],Where:b[2],Notes:b[4].join(" ")})))));
-show();
-}
-</script>
+<script src="data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
