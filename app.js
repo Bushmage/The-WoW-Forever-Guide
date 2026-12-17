@@ -25,6 +25,24 @@ function pickers(){
   $("#spc").innerHTML=SPECS.filter(x=>x.c===prof.c).map(x=>`<option value="${esc(x.s)}" ${x.s===prof.s?"selected":""}>${esc(x.s)} · ${esc(roleLabel(x))}</option>`).join("");
   $("#who").textContent=`${specName()} · ${roleLabel(sp())}`;
 }
+const WH="https://www.wowhead.com/forever/",whs=n=>WH+"search?q="+encodeURIComponent(n);
+const itemA=(n,id,q)=>`<a class="it q${q||0}" href="${id?WH+"item="+id:whs(n)}" target="_blank" rel="noopener">${esc(n)}</a>`;
+const itemN=n=>{const r=IL[n];return itemA(n,r&&r[0],r?r[1]:3)};
+const questA=n=>{const c=n.replace(/ \((new|left\/right)\)$/,""),id=QL[c]||QL[n];return `<a class="ql" href="${id?WH+"quest="+id:whs(c)}" target="_blank" rel="noopener">${esc(n)}</a>`};
+const linkList=(t,f)=>t.split(/( and | or |, | \/ | → )/).map((p,i)=>i%2?esc(p):(/^(one-hander|shield|a shield)$/i.test(p.trim())?esc(p):f(p.trim()))).join("");
+const srcH=t=>{const m=t.match(/^(.*?[Qq]uest): ([^,(]+)(.*)$/);return m?esc(m[1])+": "+questA(m[2].trim())+esc(m[3]):esc(t)};
+const LGROUP={"blackrock-depths":{"Ring of the Law":["Gorosh the Dervish","Grizzle","Eviscerator","Ok'thor the Breaker","Anub'shiah","Hedrum the Creeper","Theldren"],"Grim Guzzler":["Hurley Blackbreath","Phalanx","Ribbly Screwspigot","Plugger Spazzring"]}};
+const nrm=s=>s.toLowerCase().replace(/['’?]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+function lootMap(x){
+  const L=LOOT[x.id]||[],by={},rest=[],grp=LGROUP[x.id]||{};
+  const parts=x.b.map(b=>[...b[1].split(/ \+ | \/ | → |, /).map(nrm),...(grp[b[1]]||[]).map(nrm)]);
+  for(const lb of L){const n=nrm(lb[0]),fw=n.split(" ")[0];
+    const w=s=>" "+s+" ",i=parts.findIndex(ps=>ps.some(p=>p&&(p===n||w(p).includes(w(n))||w(n).includes(w(p))||(fw.length>5&&!/^(guard|elder|general|captain|master|lord|high)$/.test(fw)&&p.split(" ")[0]===fw))));
+    if(i>=0)(by[i]=by[i]||[]).push(lb);else rest.push(lb)}
+  return {by,rest};
+}
+const lootList=items=>`<ul class="loot">${items.map(([id,n,s,q])=>`<li>${itemA(n,id,q)} <small>${esc(s)}</small></li>`).join("")}</ul>`;
+const lootBlock=lbs=>{const n=lbs.reduce((t,l)=>t+l[1].length,0);return `<details class="lt"><summary>Loot (${n})</summary>${lbs.map(l=>(lbs.length>1?`<p class="lb">${esc(l[0])}</p>`:"")+lootList(l[1])).join("")}</details>`};
 function nav(cur){
   const openSet=store.get("tc-nav")||[];
   const grp=g=>{const items=D.filter(x=>x.g===g),here=items.some(x=>x.id===cur),open=here||openSet.includes(g);
@@ -53,6 +71,7 @@ function roleNotes(x,i,b){const rn=RN[x.id+"|"+i]||{};return {tank:b[4]||[],heal
 function inst(x){
   const role=sp().r;
   const done=store.get("tc-done-"+x.id)||[];
+  const LM=lootMap(x);
   const n=x.b.filter(b=>b[5]!=="step").length,k=x.b.filter((b,i)=>done.includes(i)&&b[5]!=="step").length;
   return `<div class="hd"><h2>${esc(x.name)}</h2><span class="meta">${esc(x.meta)}</span></div>
   <ul class="facts">${x.facts.map(f=>`<li>${f}</li>`).join("")}</ul>
@@ -67,7 +86,11 @@ function inst(x){
     <div class="where">${esc(b[2])}</div>
     <div>${b[3].length?`<div class="tags">${b[3].map(t=>`<span class="${/tank|Swap|Final|Enrage|Dangerous|Key|check/.test(t)?"hot":""}">${esc(t)}</span>`).join("")}</div>`:""}
     ${mine.length?`<ul class="mine">${mine.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:(role!=="tank"&&cls!=="step"?`<p class="none">Nothing special for ${ROLE[role].toLowerCase()}s here. Follow the tank's marks.</p>`:"")}
+    ${LM.by[i]?lootBlock(LM.by[i]):""}
     ${others.length?`<details><summary>Other roles</summary>${others.map(r=>`<p class="or"><b>${ROLE[r]}</b></p><ul>${R[r].map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`).join("")}</details>`:""}</div></article>`}).join("")}</div>
+  ${LM.rest.length?`<section class="sec lootx"><h3>${Object.keys(LM.by).length?"More loot: rares, summons, chests and trash":"Loot"}</h3>${LM.rest.map(l=>`<details class="lt"><summary>${esc(l[0])} (${l[1].length})</summary>${lootList(l[1])}</details>`).join("")}</section>`:""}
+  ${x.id==="barrow-deeps"?`<p class="note">Loot for bosses 6–9 isn't listed on Icy Veins yet.</p>`:""}
+  ${LOOT[x.id]?`<p class="note">Item links open Wowhead (WoW Forever). Loot lists: ${x.g==="Raids"?"Icy Veins boss guides; they can be incomplete until more kills are logged":"your DungeonJournal addon's data"}.</p>`:""}
   ${questsBlock(x)}`;
 }
 function questsBlock(x){
@@ -78,7 +101,7 @@ function questsBlock(x){
   return `<section class="sec qs"><div class="bar" style="margin:0 0 8px"><h3>Dungeon quests <small class="prog">${rows.length} of ${Q.length}</small></h3>
   <span class="fac" role="group" aria-label="Faction">${["All","Alliance","Horde"].map(f=>`<button type="button" class="btn ${f===fac?"on":""}" data-fac="${f}" aria-pressed="${f===fac}">${f}</button>`).join("")}</span></div>
   <p class="note" style="margin:0 0 8px">Pick these up before you zone in.</p>
-  <div class="scroll"><table class="as qt"><thead><tr><th>Quest</th><th>Who</th><th>From</th><th>Objective</th><th>Reward</th></tr></thead><tbody>${rows.map(q=>`<tr><td><b>${esc(q[0])}</b></td><td>${esc(q[1])}</td><td>${esc(q[2])}</td><td>${esc(q[3])}</td><td>${esc(q[4]||"—")}</td></tr>`).join("")}</tbody></table></div>
+  <div class="scroll"><table class="as qt"><thead><tr><th>Quest</th><th>Who</th><th>From</th><th>Objective</th><th>Reward</th></tr></thead><tbody>${rows.map(q=>`<tr><td><b>${q[0].split(/( \/ | → )/).map((p,i)=>i%2?esc(p):questA(p)).join("")}</b></td><td>${esc(q[1])}</td><td>${esc(q[2])}</td><td>${esc(q[3])}</td><td>${esc(q[4]||"—")}</td></tr>`).join("")}</tbody></table></div>
   <p class="note"><a href="${src}" target="_blank" rel="noopener">Full quest guide ↗</a></p></section>`;
 }
 
@@ -106,13 +129,13 @@ function gearView(){
     const own=store.get("tc-gear")||{};
     return `<div class="hd"><h2>Pre-raid gear · ${esc(specName())}</h2><span class="meta">Tier 0.5 (Heroism) left out</span></div>
     <p class="note" style="margin:0 0 12px">Top pick first in each slot, then alternatives. Tick what you own. Kormok's drops are left out because you can only summon him through the Tier 0.5 questline. The 440 Defense crit cap (with Anticipation 5/5) is above most pre-raid sets, so stack Defense and Stamina where you can.</p>
-    <div class="gear">${GEAR.map((g,i)=>`<section class="gs"><h4>${esc(g[0])}</h4>${g[1].map((it,j)=>{const k=i+"-"+j;return `<label class="gi ${j?"":"top"}"><input type="checkbox" id="g-${k}" data-g="${k}" ${own[k]?"checked":""}><span><b>${esc(it[0])}</b><small>${esc(it[1])}</small></span></label>`}).join("")}</section>`).join("")}</div>`;
+    <div class="gear">${GEAR.map((g,i)=>`<section class="gs"><h4>${esc(g[0])}</h4>${g[1].map((it,j)=>{const k=i+"-"+j;return `<label class="gi ${j?"":"top"}"><input type="checkbox" id="g-${k}" data-g="${k}" ${own[k]?"checked":""}><span><b>${itemN(it[0])}</b><small>${srcH(it[1])}</small></span></label>`}).join("")}</section>`).join("")}</div>`;
   }
   const key="tc-gear-"+s.c+"-"+s.s,own=store.get(key)||{};
   const items=[["Weapons",s.w],...s.key.map(k=>{const m=k.match(/^(.*) \((.*)\)$/);return m?[m[2][0].toUpperCase()+m[2].slice(1),m[1]]:["Item",k]})];
   return `<div class="hd"><h2>Pre-raid gear · ${esc(specName())}</h2><span class="meta">Key pieces, no Tier 0.5</span></div>
   <p class="note" style="margin:0 0 12px">These are the pieces that matter most for your spec, from community pre-raid lists as of mid-December 2026. Tier 0.5 set pieces and Tier 1 raid set pieces are left out. Check tooltips in game, and fill other slots with your armor type's best dungeon blues.</p>
-  <div class="gear">${items.map((it,i)=>`<section class="gs"><h4>${esc(it[0])}</h4><label class="gi top"><input type="checkbox" id="g2-${i}" data-g2="${i}" data-key="${esc(key)}" ${own[i]?"checked":""}><span><b>${esc(it[1])}</b></span></label></section>`).join("")}</div>`;
+  <div class="gear">${items.map((it,i)=>`<section class="gs"><h4>${esc(it[0])}</h4><label class="gi top"><input type="checkbox" id="g2-${i}" data-g2="${i}" data-key="${esc(key)}" ${own[i]?"checked":""}><span><b>${linkList(it[1],itemN)}</b></span></label></section>`).join("")}</div>`;
 }
 
 function buildsView(){
