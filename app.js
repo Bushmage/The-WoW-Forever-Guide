@@ -73,9 +73,16 @@ function home(){
   <h2>Group tools</h2><div class="grid"><a class="card plain" href="#assignments"><b>Raid assignments</b><br><small>Tank and healer sheets for every raid boss</small></a><a class="card plain" href="#keys"><b>Keys & attunements</b><br><small>Checklist plus Watchers rep</small></a></div></div>`;
 }
 
-function roleNotes(x,i,b){const rn=RN[x.id+"|"+i]||{};return {tank:b[4]||[],heal:rn.h||[],dps:rn.d||[]}}
+const RLAB={tank:"Tank",heal:"Healer",dps:"DPS",melee:"Melee DPS",ranged:"Ranged DPS"};
+const myKey=()=>{const s=sp();return s.r==="dps"?(/Melee/.test(s.k)?"melee":"ranged"):s.r};
+function roleNotes(x,i,b){const F=FIGHT[x.id+"|"+i];if(F)return {tank:F.tank,heal:F.heal,melee:F.melee,ranged:F.ranged};const rn=RN[x.id+"|"+i]||{};return {tank:b[4]||[],heal:rn.h||[],dps:rn.d||[]}}
+function clsNotes(F){const c=prof.c,s=sp().s;return [...(F.cls[c]||[]),...(F.cls[c+"|"+s]||[])]}
+function fightExtra(F){if(!F)return "";const mine=clsNotes(F),all=Object.entries(F.cls);
+  return `${mine.length?`<div class="cl"><b>As a ${esc(specName())}</b><ul>${mine.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`:""}`}
+function fightTop(F){return F?`<p class="ov">${esc(F.o)}</p><a class="vid" href="${F.v}" target="_blank" rel="noopener">▶ Watch the narrated 3D walkthrough <small>wowfguides.com</small></a>`:""}
+function fightAll(F){if(!F)return "";const all=Object.entries(F.cls);return all.length?`<p class="or"><b>Class and spec tips</b></p><ul>${all.map(([k,v])=>v.map(l=>`<li><b>${esc(k.replace("|"," · "))}:</b> ${esc(l)}</li>`).join("")).join("")}</ul>`:""}
 function inst(x){
-  const role=sp().r;
+  const role=sp().r,mk=myKey();
   const done=store.get("tc-done-"+x.id)||[];
   const LM=lootMap(x);
   const n=x.b.filter(b=>b[5]!=="step").length,k=x.b.filter((b,i)=>done.includes(i)&&b[5]!=="step").length;
@@ -83,19 +90,22 @@ function inst(x){
   <ul class="facts">${x.facts.map(f=>`<li>${f}</li>`).join("")}</ul>
   ${x.img?`<button class="map ${x.tall?"tall":""}" type="button" data-img="${x.img}" aria-label="Open the ${esc(x.name)} route map full size"><img src="${x.img}" alt="${esc(x.name)} route map with numbered boss stops"><span>Tap to enlarge</span></button>`:""}
   ${SKIPS[x.id]?`<section class="sec skips"><h3>Skips &amp; shortcuts</h3><ul>${SKIPS[x.id].map(s=>`<li>${s}</li>`).join("")}</ul></section>`:""}
-  <div class="bar"><h3>Boss order · ${ROLE[role]} notes</h3><span class="prog" id="prog">${k} of ${n} done</span><button class="btn" id="reset" type="button">Reset run</button></div>
+  <div class="bar"><h3>Boss order · ${RLAB[mk]} notes</h3><span class="prog" id="prog">${k} of ${n} done</span><button class="btn" id="reset" type="button">Reset run</button></div>
   <div class="bosses">${x.b.map((b,i)=>{
-    const cls=b[5]||"",R=roleNotes(x,i,b),mine=R[role];
-    const others=Object.keys(R).filter(r=>r!==role&&R[r].length);
+    const cls=b[5]||"",R=roleNotes(x,i,b),F=FIGHT[x.id+"|"+i],me=R[mk]?mk:role,mine=R[me]||[];
+    const others=Object.keys(R).filter(r=>r!==me&&R[r].length);
     return `<article class="boss ${done.includes(i)?"done":""}"><div class="num ${cls}">${esc(b[0])}</div>
     <div class="bt"><h4>${esc(b[1])}</h4><label><input type="checkbox" id="d-${x.id}-${i}" data-i="${i}" ${done.includes(i)?"checked":""}>Done</label></div>
     <div class="where">${esc(b[2])}</div>
     <div>${b[3].length?`<div class="tags">${b[3].map(t=>`<span class="${/tank|Swap|Final|Enrage|Dangerous|Key|check/.test(t)?"hot":""}">${esc(t)}</span>`).join("")}</div>`:""}
-    ${mine.length?`<ul class="mine">${mine.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:(role!=="tank"&&cls!=="step"?`<p class="none">Nothing special for ${ROLE[role].toLowerCase()}s here. Follow the tank's marks.</p>`:"")}
+    ${fightTop(F)}
+    ${mine.length?`${F?`<p class="yr">Your job · ${RLAB[me]}</p>`:""}<ul class="mine">${mine.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:(role!=="tank"&&cls!=="step"?`<p class="none">Nothing special for ${ROLE[role].toLowerCase()}s here. Follow the tank's marks.</p>`:"")}
+    ${fightExtra(F)}
     ${LM.by[i]?lootBlock(LM.by[i]):""}
-    ${others.length?`<details><summary>Other roles</summary>${others.map(r=>`<p class="or"><b>${ROLE[r]}</b></p><ul>${R[r].map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`).join("")}</details>`:""}</div></article>`}).join("")}</div>
+    ${others.length?`<details><summary>Other roles${F?" and classes":""}</summary>${others.map(r=>`<p class="or"><b>${RLAB[r]}</b></p><ul>${R[r].map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`).join("")}${fightAll(F)}</details>`:""}</div></article>`}).join("")}</div>
   ${LM.rest.length?`<section class="sec lootx"><h3>${Object.keys(LM.by).length?"More loot: rares, summons, chests and trash":"Loot"}</h3>${LM.rest.map(l=>`<details class="lt"><summary>${esc(l[0])} (${l[1].length})</summary>${lootList(l[1])}</details>`).join("")}</section>`:""}
-  ${x.id==="barrow-deeps"?`<p class="note">Loot for bosses 6–9 isn't listed on Icy Veins yet.</p>`:""}
+  ${x.id==="barrow-deeps"?`<p class="note">Loot for the bosses behind the Brooch door isn't fully listed on Icy Veins yet.</p>`:""}
+  ${x.g==="Raids"&&FIGHT[x.id+"|0"]?`<p class="note">Boss strategies follow the narrated 3D walkthroughs at <a href="https://wowfguides.com/" target="_blank" rel="noopener">wowfguides.com</a>; class and spec tips are this guide's own.</p>`:""}
   ${LOOT[x.id]?`<p class="note">Item links open Wowhead (WoW Forever). Loot lists: ${x.g==="Raids"?"Icy Veins boss guides; they can be incomplete until more kills are logged":"your DungeonJournal addon's data"}.</p>`:""}
   ${questsBlock(x)}`;
 }
