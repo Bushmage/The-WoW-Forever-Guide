@@ -57,7 +57,8 @@ function nav(cur){
   $("#nav").innerHTML=a("home","Home")+
     grp("Dungeons")+grp("Raids")+
     `<h4>Your spec</h4>`+a("spec",specName()+" guide")+a("builds","Talent builds")+a("consumes","Enchants & consumables")+a("gear","Pre-raid gear")+a("bis","BiS with raid loot")+a("gold","Gold farming")+
-    `<h4>Group tools</h4>`+a("assignments","Raid assignments")+a("keys","Keys & attunements");
+    `<h4>Group tools</h4>`+a("assignments","Raid assignments")+a("keys","Keys & attunements")+
+    `<h4>Professions</h4>`+a("prof","Leveling guides 1–300")+a("nodes","Rare node finder");
 }
 
 function home(){
@@ -70,7 +71,8 @@ function home(){
   ${lx?`<p class="note" style="margin:0 0 10px">Last opened: <a href="#${lx.id}">${esc(lx.name)}</a></p>`:""}
   <h2>Dungeons</h2><div class="grid">${D.filter(x=>x.g==="Dungeons").map(card).join("")}</div>
   <h2>Raids</h2><div class="grid">${D.filter(x=>x.g==="Raids").map(x=>x.img?card(x):`<a class="card plain" href="#${x.id}"><b>${esc(x.name)}</b><br><small>${esc(x.meta)} · phase notes</small></a>`).join("")}</div>
-  <h2>Group tools</h2><div class="grid"><a class="card plain" href="#assignments"><b>Raid assignments</b><br><small>Tank and healer sheets for every raid boss</small></a><a class="card plain" href="#keys"><b>Keys & attunements</b><br><small>Checklist plus Watchers rep</small></a></div></div>`;
+  <h2>Group tools</h2><div class="grid"><a class="card plain" href="#assignments"><b>Raid assignments</b><br><small>Tank and healer sheets for every raid boss</small></a><a class="card plain" href="#keys"><b>Keys & attunements</b><br><small>Checklist plus Watchers rep</small></a></div>
+  <h2>Professions</h2><div class="grid"><a class="card plain" href="#prof"><b>Leveling guides 1–300</b><br><small>Every profession, step by step for Forever</small></a><a class="card plain" href="#nodes"><b>Rare node finder</b><br><small>Black Lotus, Rich and Heavy Thorium and more, with coordinates</small></a></div></div>`;
 }
 
 const RLAB={tank:"Tank",heal:"Healer",dps:"DPS",melee:"Melee DPS",ranged:"Ranged DPS"};
@@ -340,11 +342,70 @@ document.addEventListener("focusout",e=>{if(e.target===tipEl)hideTip()});
 addEventListener("scroll",()=>{if(tipEl&&lastPtr==="touch")hideTip()},{passive:true});
 addEventListener("keydown",e=>{if(e.key==="Escape")hideTip()});
 
+
+// ---- Professions ----
+const PGROUP=[["Crafting",["alchemy","blacksmithing","enchanting","engineering","leatherworking","tailoring"]],["Gathering",["mining","herbalism","skinning"]],["Secondary",["cooking","first-aid","fishing"]]];
+const pName=k=>(PROFS[k]||GATHER[k]).n;
+const OBJ={"Black Lotus":176589,"Demonsage":566786,"Marefoil":566788,"Icecap":176588,"Ghost Mushroom":142144,"Wintersbite":2044,"Star Lotus":439762,"Moonroot":439810,"Dreamroot":439627,"Nightmare Moss":439557,"Hyjal Silphium":654624,"Heavy Thorium Vein":566779,"Rich Thorium Vein":175404,"Dark Iron Deposit":165658,"Starsilver Vein":439778,"Greater Moonstone Formation":439815,"Fool's Gold Vein":439628,"Cold Iron Deposit":439558,"Chunk of Amber":656332,"Large Chunk of Amber":656333};
+function profTabs(cur){return `<div class="ptabs">${PGROUP.map(([g,ks])=>`<div class="pg"><span>${g}</span>${ks.map(k=>`<a class="btn ${k===cur?"on":""}" href="#prof-${k}" ${k===cur?'aria-current="page"':""}>${esc(pName(k))}</a>`).join("")}</div>`).join("")}<div class="pg"><span>Maps</span><a class="btn" href="#nodes">Rare node finder</a></div></div>`}
+function learnCell(st){const [,, , , , ,src,lk]=st;if(src==="Known"||src==="Trainer")return `<span class="lrn">${src}</span>`;
+  const m=src.match(/^(Vendor|Drop|Source unknown)\s+(.*)$/);const kind=m?m[1]:"",rest=m?m[2]:src;const it=lk.find(x=>x[0]==="i");
+  return `<span class="lrn">${esc(kind)}</span> ${it?`<a href="${WH}item=${it.slice(1)}" target="_blank" rel="noopener">${esc(rest)}</a>`:esc(rest)}`}
+function profView(k){
+  if(GATHER[k])return gatherView(k);
+  const P=PROFS[k],sk=+(store.get("tc-pskill-"+k)||0),hide=!!store.get("tc-phide");
+  const cur=P.s.findIndex(x=>sk<x[1]);
+  const rows=P.s.map((st,i)=>{const [lo,hi,name,sp,cr,M,,,note]=st;const done=sk>=hi;if(done&&hide)return "";
+    return `<tr class="${i===cur?"cur":""}${done?" dn":""}"><td class="sk">${lo}–${hi}</td><td><a href="${WH}spell=${sp}" target="_blank" rel="noopener"><b>${esc(name)}</b></a> <span class="x">× ${cr}</span>${note?`<div class="pn">${esc(note)}</div>`:""}</td><td class="mats">${M.map(([q,n,id])=>`<span>${q} ${itemA(n,id,1)}</span>`).join("")}</td><td class="lc">${learnCell(st)}</td></tr>`}).join("");
+  const tot={};P.s.forEach(st=>{if(sk>=st[1])return;const frac=sk>st[0]?(st[1]-sk)/(st[1]-st[0]):1;st[5].forEach(([q,n,id])=>{tot[id]=tot[id]||[n,0];tot[id][1]+=Math.ceil(q*frac)})});
+  const shop=Object.entries(tot).sort((a,b)=>b[1][1]-a[1][1]);
+  return `<div class="hd"><h2>Professions · ${esc(P.n)}</h2><span class="meta">Pairs with ${esc(P.pair)}</span></div>
+  ${profTabs(k)}
+  <p class="why">${esc(P.tip)}</p>
+  <div class="pctl"><label>Your ${esc(P.n)} skill <input type="number" min="0" max="300" inputmode="numeric" id="pskill" data-prof="${k}" value="${sk||""}" placeholder="0"></label>
+  <label><input type="checkbox" id="phide" ${hide?"checked":""}> Hide finished steps</label>
+  ${cur>=0&&sk?`<span class="pnow">Next: <b>${esc(P.s[cur][2])}</b> until ${P.s[cur][1]}</span>`:sk>=300?`<span class="pnow">Maxed out</span>`:""}</div>
+  <div class="scroll"><table class="as ptab"><thead><tr><th>Skill</th><th>Make</th><th>Materials</th><th>Learn from</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <details class="shop"><summary>Shopping list ${sk?`from skill ${sk}`:"for 1–300"} (${shop.length} items)</summary><ul class="cols">${shop.map(([id,[n,q]])=>`<li><b>${q}</b> ${itemA(n,+id,1)}</li>`).join("")}</ul><p class="note">Counts assume every craft gives a point; expect a few extra crafts once recipes turn yellow.</p></details>
+  <p class="note">Steps from Wowhead's <a href="https://www.wowhead.com/forever/profession-leveling-guides/${k}" target="_blank" rel="noopener">Tried &amp; Tested in Forever ${esc(P.n)} guide</a> (updated ${esc(P.u)}), which is checked against Forever's data. Forever moved when many recipes turn grey, so Classic guides can stall. Train the next rank as soon as you can.</p>`;
+}
+function gatherView(k){
+  const G=GATHER[k];const nodeType=k==="mining"?"ore":k==="herbalism"?"herb":"";
+  return `<div class="hd"><h2>Professions · ${esc(G.n)}</h2><span class="meta">Leveling 1–300</span></div>
+  ${profTabs(k)}
+  <p class="why">${esc(G.intro)}</p>
+  <div class="scroll"><table class="as ptab"><thead><tr><th>Skill</th><th>${k==="skinning"?"Beasts":k==="fishing"?"How":"Gather"}</th><th>Alliance</th><th>Horde</th></tr></thead><tbody>${G.route.map(r=>`<tr><td class="sk">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${r[3]==="Same"?`<span class="mute">Same as Alliance</span>`:esc(r[3])}</td></tr>`).join("")}</tbody></table></div>
+  <section class="sec"><h3>Good to know</h3><ul>${G.extra.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>
+  ${G.veins?`<section class="sec"><h3>Vein skill colours</h3><p class="note" style="margin:0 0 6px">Orange until the first number after it, then yellow, green and grey. Gaining skill stops at grey.</p><div class="scroll"><table class="as"><thead><tr><th>Vein</th><th>Orange</th><th>Yellow</th><th>Green</th><th>Grey</th></tr></thead><tbody>${G.veins.map(v=>`<tr><th scope="row">${esc(v[0])}</th>${v.slice(1).map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`:""}
+  ${nodeType?`<p><a class="vid" href="#nodes">Rare ${nodeType==="ore"?"ore":"herb"} spawn points and coordinates →</a></p>`:""}
+  <p class="note">Sources: ${G.src.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(" · ")}.</p>`;
+}
+function plot(pts){const c=pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4"/>`).join("");let g="";for(let i=10;i<100;i+=10)g+=`<path d="M${i} 0V100M0 ${i}H100"/>`;
+  return `<svg class="nplot" viewBox="0 0 100 100" role="img" aria-label="${pts.length} spawn points"><rect width="100" height="100"/><g class="gr">${g}</g><g class="dt">${c}</g></svg>`}
+function nodesView(){
+  const cur=store.get("tc-node")||"Black Lotus",n=NODES.find(x=>x[0]===cur)||NODES[0];
+  const [name,type,skill,ic,note,zones]=n;
+  const pill=x=>`<button type="button" class="btn ${x[0]===n[0]?"on":""}" data-node="${esc(x[0])}" aria-pressed="${x[0]===n[0]}">${esc(x[0])}</button>`;
+  const zs=Object.entries(zones).map(([z,c])=>[z,c.split(" ").map(p=>p.split(",").map(Number))]).sort((a,b)=>b[1].length-a[1].length);
+  return `<div class="hd"><h2>Rare node finder</h2><span class="meta">Spawn points with map coordinates</span></div>
+  ${profTabs("")}
+  <div class="nsel"><div><span>Herbs</span>${NODES.filter(x=>x[1]==="herb").map(pill).join("")}</div><div><span>Ore</span>${NODES.filter(x=>x[1]==="ore").map(pill).join("")}</div></div>
+  <section class="sec nhead"><h3>${ic?iIcon(ic):""}${esc(name)} <small>${skill>1?`${type==="ore"?"Mining":"Herbalism"} ${skill}`:"Any skill"}</small></h3><p class="why">${esc(note)}</p>
+  <p class="note" style="margin:0">${zs.reduce((a,z)=>a+z[1].length,0)} known spawn points in ${zs.length} zone${zs.length>1?"s":""}. Only some are active at a time, so fly a loop through a zone rather than camping one spot. <a href="${WH}object=${OBJ[name]}" target="_blank" rel="noopener">Open the Wowhead map ↗</a></p></section>
+  <div class="zones">${zs.map(([z,pts])=>`<article class="zone"><div class="zh"><b>${esc(z)}</b><span>${pts.length} spots</span></div>${plot(pts)}
+  <details><summary>Coordinates</summary><p class="crd">${pts.map(p=>p.join(", ")).join(" · ")}</p></details>
+  <button type="button" class="btn way" data-way="${esc(z)}">Copy /way waypoints</button><textarea class="wayt" readonly hidden aria-label="Waypoints for ${esc(z)}">${pts.map(p=>`/way ${z} ${p[0]} ${p[1]}`).join("\n")}</textarea></article>`).join("")}</div>
+  <p class="note">The map is the zone's own 0–100 coordinate grid (x left to right, y top to bottom), the same numbers your map addon shows. The /way lines work with the TomTom addon.</p>
+  <section class="sec"><h3>Where the common high-level nodes are thickest</h3><div class="scroll"><table class="as"><thead><tr><th>Node</th><th>Skill</th><th>Best zones (spawn points)</th></tr></thead><tbody>${NODEC.map(([t,nm,skl,ic2,zz])=>`<tr><th scope="row">${iIcon(ic2)}${esc(nm)}</th><td>${skl}</td><td>${zz.map(([z,c])=>`${esc(z)} <small>${c}</small>`).join(", ")}</td></tr>`).join("")}</tbody></table></div></section>
+  <p class="note">Spawn points from Wowhead's WoW Forever object database; points closer than about 2 yards on the map were merged and rounded to whole coordinates.</p>`;
+}
+
 function show(){
   const id=(location.hash||"#home").slice(1);
-  const x=D.find(z=>z.id===id),v=V[id];
-  pickers();nav(x?x.id:v?id:"home");
-  $("#view").innerHTML=x?inst(x):id==="spec"?specView():id==="gear"?gearView():id==="gold"?goldView():id==="builds"?buildsView():id==="consumes"?consumesView():id==="bis"?bisView():id==="assignments"?assign():id==="keys"?keys():home();
+  const x=D.find(z=>z.id===id),v=V[id],pk=id.startsWith("prof-")&&(PROFS[id.slice(5)]||GATHER[id.slice(5)])?id.slice(5):id==="prof"?(store.get("tc-prof")||"alchemy"):"";
+  if(pk)store.set("tc-prof",pk);
+  pickers();nav(x?x.id:pk?"prof":id==="nodes"?"nodes":v?id:"home");
+  $("#view").innerHTML=x?inst(x):pk?profView(pk):id==="nodes"?nodesView():id==="spec"?specView():id==="gear"?gearView():id==="gold"?goldView():id==="builds"?buildsView():id==="consumes"?consumesView():id==="bis"?bisView():id==="assignments"?assign():id==="keys"?keys():home();
   if(x)store.set("tc-last",x.id);
   $("#q").value="";
 }
@@ -358,15 +419,21 @@ $("#view").addEventListener("change",e=>{
   if(t.dataset.bis){const o=store.get(t.dataset.key)||{};o[t.dataset.bis]=t.checked;store.set(t.dataset.key,o);const c=$("#bisc");if(c)c.textContent=Object.values(o).filter(Boolean).length;t.closest("tr").classList.toggle("own",t.checked)}
   if(t.dataset.g2){const o=store.get(t.dataset.key)||{};o[t.dataset.g2]=t.checked;store.set(t.dataset.key,o)}
   if(t.dataset.k){const o=store.get("tc-keys")||{};o[t.dataset.k]=t.checked;store.set("tc-keys",o);t.closest(".boss").classList.toggle("done",t.checked);t.closest(".boss").querySelector(".num").textContent=t.checked?"✓":"·";const n=KEYS.filter(x=>o[x[0]]).length;$("#kc").textContent=`${n} of ${KEYS.length} done`;$("#kbar").style.width=Math.round(n/KEYS.length*100)+"%"}
+  if(t.id==="phide"){store.set("tc-phide",t.checked);show();return}
   if(t.id==="watchers"){const o=store.get("tc-keys")||{};o._rep=t.value;store.set("tc-keys",o)}
 });
 $("#view").addEventListener("input",e=>{
-  const t=e.target;if(!t.dataset.a)return;const a=store.get("tc-assign")||{};
+  const t=e.target;
+  if(t.id==="pskill"){clearTimeout(window.__pst);window.__pst=setTimeout(()=>{const v=Math.max(0,Math.min(300,+t.value||0));store.set("tc-pskill-"+t.dataset.prof,v);show();const n=$("#pskill");if(n)n.focus()},500);return}
+  if(!t.dataset.a)return;const a=store.get("tc-assign")||{};
   if(t.dataset.a==="_roster"){a._roster=t.value;$("#tanks").innerHTML=t.value.split(",").map(n=>n.trim()).filter(Boolean).map(n=>`<option value="${esc(n)}">`).join("")}else{a[t.dataset.a]={...(a[t.dataset.a]||{}),[t.dataset.f]:t.value}}
   store.set("tc-assign",a);
 });
 $("#view").addEventListener("click",async e=>{
   const bf=e.target.closest("[data-bisf]");if(bf){store.set("tc-bisf",bf.dataset.bisf);show();return}
+  const nd=e.target.closest("[data-node]");if(nd){store.set("tc-node",nd.dataset.node);show();return}
+  const wy=e.target.closest("[data-way]");if(wy){const ta=wy.nextElementSibling;let ok=false;try{await navigator.clipboard.writeText(ta.value);ok=true}catch(err){}
+    if(ok){wy.textContent="Copied ✓";setTimeout(()=>wy.textContent="Copy /way waypoints",1600)}else{ta.hidden=false;ta.focus();ta.select();wy.textContent="Select all and copy"}return}
   const fb=e.target.closest("[data-fac]");if(fb){store.set("tc-fac",fb.dataset.fac);show();return}
   if(e.target.closest("#reset")){store.set("tc-done-"+location.hash.slice(1),[]);show();return}
   const pk=e.target.closest("[data-pick]");if(pk){const [c,s]=pk.dataset.pick.split("|");prof={c,s};store.set("wf-profile",prof);if(pk.tagName==="BUTTON")show()}
