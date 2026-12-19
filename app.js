@@ -347,7 +347,8 @@ addEventListener("keydown",e=>{if(e.key==="Escape")hideTip()});
 const PGROUP=[["Crafting",["alchemy","blacksmithing","enchanting","engineering","leatherworking","tailoring"]],["Gathering",["mining","herbalism","skinning"]],["Secondary",["cooking","first-aid","fishing"]]];
 const pName=k=>(PROFS[k]||GATHER[k]).n;
 const OBJ={"Black Lotus":176589,"Demonsage":566786,"Marefoil":566788,"Icecap":176588,"Ghost Mushroom":142144,"Wintersbite":2044,"Star Lotus":439762,"Moonroot":439810,"Dreamroot":439627,"Nightmare Moss":439557,"Hyjal Silphium":654624,"Heavy Thorium Vein":566779,"Rich Thorium Vein":175404,"Dark Iron Deposit":165658,"Starsilver Vein":439778,"Greater Moonstone Formation":439815,"Fool's Gold Vein":439628,"Cold Iron Deposit":439558,"Chunk of Amber":656332,"Large Chunk of Amber":656333};
-function profTabs(cur){return `<div class="ptabs">${PGROUP.map(([g,ks])=>`<div class="pg"><span>${g}</span>${ks.map(k=>`<a class="btn ${k===cur?"on":""}" href="#prof-${k}" ${k===cur?'aria-current="page"':""}>${esc(pName(k))}</a>`).join("")}</div>`).join("")}<div class="pg"><span>Maps</span><a class="btn" href="#nodes">Rare node finder</a></div></div>`}
+function profTabs(cur){const ic=k=>(PROFS[k]||GATHER[k]).ic;
+  return `<nav class="pnav" aria-label="Professions">${PGROUP.map(([g,ks])=>`<div class="pcol"><h4>${g}</h4>${ks.map(k=>`<a href="#prof-${k}" class="${k===cur?"on":""}" ${k===cur?'aria-current="page"':""}>${iIcon(ic(k))}${esc(pName(k))}</a>`).join("")}</div>`).join("")}<div class="pcol"><h4>Maps</h4><a href="#nodes" class="${cur==="nodes"?"on":""}" ${cur==="nodes"?'aria-current="page"':""}>${iIcon(13468)}Rare node finder</a></div></nav>`}
 function learnCell(st){const [,, , , , ,src,lk]=st;if(src==="Known"||src==="Trainer")return `<span class="lrn">${src}</span>`;
   const m=src.match(/^(Vendor|Drop|Source unknown)\s+(.*)$/);const kind=m?m[1]:"",rest=m?m[2]:src;const it=lk.find(x=>x[0]==="i");
   return `<span class="lrn">${esc(kind)}</span> ${it?`<a href="${WH}item=${it.slice(1)}" target="_blank" rel="noopener">${esc(rest)}</a>`:esc(rest)}`}
@@ -380,26 +381,31 @@ function gatherView(k){
   ${nodeType?`<p><a class="vid" href="#nodes">Rare ${nodeType==="ore"?"ore":"herb"} spawn points and coordinates →</a></p>`:""}
   <p class="note">Sources: ${G.src.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(" · ")}.</p>`;
 }
-function plot(pts){const c=pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4"/>`).join("");let g="";for(let i=10;i<100;i+=10)g+=`<path d="M${i} 0V100M0 ${i}H100"/>`;
-  return `<svg class="nplot" viewBox="0 0 100 100" role="img" aria-label="${pts.length} spawn points"><rect width="100" height="100"/><g class="gr">${g}</g><g class="dt">${c}</g></svg>`}
+const ZMAP={"Mount Hyjal":"mount-hyjal","Burning Steppes":"burning-steppes","Eastern Plaguelands":"eastern-plaguelands","Winterspring":"winterspring","Silithus":"silithus","The Hinterlands":"the-hinterlands","Feralas":"feralas","Ashenvale":"ashenvale","Duskwood":"duskwood","Alterac Mountains":"alterac-mountains","Desolace":"desolace","Azshara":"azshara","Western Plaguelands":"western-plaguelands","Un'Goro Crater":"ungoro-crater","Searing Gorge":"searing-gorge","Teldrassil":"teldrassil"};
 function nodesView(){
   const cur=store.get("tc-node")||"Black Lotus",n=NODES.find(x=>x[0]===cur)||NODES[0];
   const [name,type,skill,ic,note,zones]=n;
-  const pill=x=>`<button type="button" class="btn ${x[0]===n[0]?"on":""}" data-node="${esc(x[0])}" aria-pressed="${x[0]===n[0]}">${esc(x[0])}</button>`;
   const zs=Object.entries(zones).map(([z,c])=>[z,c.split(" ").map(p=>p.split(",").map(Number))]).sort((a,b)=>b[1].length-a[1].length);
-  return `<div class="hd"><h2>Rare node finder</h2><span class="meta">Spawn points with map coordinates</span></div>
-  ${profTabs("")}
-  <div class="nsel"><div><span>Herbs</span>${NODES.filter(x=>x[1]==="herb").map(pill).join("")}</div><div><span>Ore</span>${NODES.filter(x=>x[1]==="ore").map(pill).join("")}</div></div>
-  <section class="sec nhead"><h3>${ic?iIcon(ic):""}${esc(name)} <small>${skill>1?`${type==="ore"?"Mining":"Herbalism"} ${skill}`:"Any skill"}</small></h3><p class="why">${esc(note)}</p>
-  <p class="note" style="margin:0">${zs.reduce((a,z)=>a+z[1].length,0)} known spawn points in ${zs.length} zone${zs.length>1?"s":""}. Only some are active at a time, so fly a loop through a zone rather than camping one spot. <a href="${WH}object=${OBJ[name]}" target="_blank" rel="noopener">Open the Wowhead map ↗</a></p></section>
-  <div class="zones">${zs.map(([z,pts])=>`<article class="zone"><div class="zh"><b>${esc(z)}</b><span>${pts.length} spots</span></div>${plot(pts)}
-  <details><summary>Coordinates</summary><p class="crd">${pts.map(p=>p.join(", ")).join(" · ")}</p></details>
-  <button type="button" class="btn way" data-way="${esc(z)}">Copy /way waypoints</button><textarea class="wayt" readonly hidden aria-label="Waypoints for ${esc(z)}">${pts.map(p=>`/way ${z} ${p[0]} ${p[1]}`).join("\n")}</textarea></article>`).join("")}</div>
-  <p class="note">The map is the zone's own 0–100 coordinate grid (x left to right, y top to bottom), the same numbers your map addon shows. The /way lines work with the TomTom addon.</p>
-  <section class="sec"><h3>Where the common high-level nodes are thickest</h3><div class="scroll"><table class="as"><thead><tr><th>Node</th><th>Skill</th><th>Best zones (spawn points)</th></tr></thead><tbody>${NODEC.map(([t,nm,skl,ic2,zz])=>`<tr><th scope="row">${iIcon(ic2)}${esc(nm)}</th><td>${skl}</td><td>${zz.map(([z,c])=>`${esc(z)} <small>${c}</small>`).join(", ")}</td></tr>`).join("")}</tbody></table></div></section>
-  <p class="note">Spawn points from Wowhead's WoW Forever object database; points closer than about 2 yards on the map were merged and rounded to whole coordinates.</p>`;
+  const zsel=(store.get("tc-nzone")||{})[name],zi=Math.max(0,zs.findIndex(z=>z[0]===zsel)),[zn,pts]=zs[zi];
+  const chip=x=>`<button type="button" class="nchip ${x[0]===n[0]?"on":""}" data-node="${esc(x[0])}" aria-pressed="${x[0]===n[0]}">${x[3]?iIcon(x[3]):""}${esc(x[0])}</button>`;
+  const total=zs.reduce((a,z)=>a+z[1].length,0);
+  return `<div class="hd"><h2>Rare node finder</h2><span class="meta">Spawn points on the zone map</span></div>
+  ${profTabs("nodes")}
+  <div class="nsel"><div><span>Herbs</span>${NODES.filter(x=>x[1]==="herb").map(chip).join("")}</div><div><span>Ore</span>${NODES.filter(x=>x[1]==="ore").map(chip).join("")}</div></div>
+  <section class="nbox">
+   <div class="nhead"><h3>${ic?iIcon(ic):""}${esc(name)} <small>${skill>1?`${type==="ore"?"Mining":"Herbalism"} ${skill}`:"Any skill"} · ${total} spawn points</small></h3><p>${esc(note)}</p></div>
+   <div class="ztabs" role="tablist" aria-label="Zones">${zs.map(([z,p],i)=>`<button type="button" role="tab" aria-selected="${i===zi}" class="${i===zi?"on":""}" data-nzone="${esc(z)}">${esc(z)} <small>${p.length}</small></button>`).join("")}</div>
+   <div class="nmap"><div class="nimg">${ZMAP[zn]?`<img src="maps/${ZMAP[zn]}.jpg" alt="Map of ${esc(zn)}" width="772" height="515">`:`<div class="nomap"></div>`}${pts.map(([x,y])=>`<button type="button" class="pin" style="left:${x}%;top:${y}%" data-xy="${x}, ${y}" aria-label="${esc(zn)} ${x}, ${y}"></button>`).join("")}</div><div class="pinfo" id="pinfo" aria-live="polite">${pts.length} spots in ${esc(zn)}. Hover or tap a dot for its coordinates.</div></div>
+   <div class="nact"><button type="button" class="btn way" data-way="${esc(zn)}">Copy ${pts.length} /way waypoints</button><textarea class="wayt" readonly hidden aria-label="Waypoints for ${esc(zn)}">${pts.map(p=>`/way ${zn} ${p[0]} ${p[1]}`).join("\n")}</textarea>
+   <a class="btn" href="${WH}object=${OBJ[name]}" target="_blank" rel="noopener">Open on Wowhead ↗</a></div>
+   <details><summary>All ${pts.length} coordinates in ${esc(zn)}</summary><p class="crd">${pts.map(p=>p.join(", ")).join(" · ")}</p></details>
+   <p class="note">Only some spawn points are active at a time, so fly a loop through the zone rather than camping one spot. The /way lines work with the TomTom addon.</p>
+  </section>
+  <section class="sec"><h3>Where the common high-level nodes are thickest</h3><div class="scroll"><table class="as"><thead><tr><th>Node</th><th>Skill</th><th>Best zones (spawn points)</th></tr></thead><tbody>${NODEC.map(([t,nm,skl,ic2,zz])=>`<tr><th scope="row">${iIcon(ic2)}${esc(nm)}</th><td>${skl}</td><td>${zz.map(([z,c])=>`${esc(z)} <span class="cn">${c}</span>`).join(", ")}</td></tr>`).join("")}</tbody></table></div></section>
+  <p class="note">Spawn points from Wowhead's WoW Forever object database, merged where closer than about 2 map units and rounded to whole coordinates. Zone maps: World of Warcraft © Blizzard Entertainment, via Wowhead.</p>`;
 }
-
+function pinInfo(pn){const i=$("#pinfo");if(!i)return;document.querySelectorAll(".pin.sel").forEach(x=>x.classList.remove("sel"));pn.classList.add("sel");const z=pn.getAttribute("aria-label").replace(/ [\d.]+, [\d.]+$/,"");i.innerHTML=`<b>${esc(pn.dataset.xy)}</b> · /way ${esc(z)} ${esc(pn.dataset.xy.replace(",",""))}`}
+document.addEventListener("mouseover",e=>{const pn=e.target.closest&&e.target.closest(".pin");if(pn)pinInfo(pn)});
 function show(){
   const id=(location.hash||"#home").slice(1);
   const x=D.find(z=>z.id===id),v=V[id],pk=id.startsWith("prof-")&&(PROFS[id.slice(5)]||GATHER[id.slice(5)])?id.slice(5):id==="prof"?(store.get("tc-prof")||"alchemy"):"";
@@ -432,6 +438,8 @@ $("#view").addEventListener("input",e=>{
 $("#view").addEventListener("click",async e=>{
   const bf=e.target.closest("[data-bisf]");if(bf){store.set("tc-bisf",bf.dataset.bisf);show();return}
   const nd=e.target.closest("[data-node]");if(nd){store.set("tc-node",nd.dataset.node);show();return}
+  const nz=e.target.closest("[data-nzone]");if(nz){const o=store.get("tc-nzone")||{};o[store.get("tc-node")||"Black Lotus"]=nz.dataset.nzone;store.set("tc-nzone",o);show();return}
+  const pn=e.target.closest(".pin");if(pn){pinInfo(pn);return}
   const wy=e.target.closest("[data-way]");if(wy){const ta=wy.nextElementSibling;let ok=false;try{await navigator.clipboard.writeText(ta.value);ok=true}catch(err){}
     if(ok){wy.textContent="Copied ✓";setTimeout(()=>wy.textContent="Copy /way waypoints",1600)}else{ta.hidden=false;ta.focus();ta.select();wy.textContent="Select all and copy"}return}
   const fb=e.target.closest("[data-fac]");if(fb){store.set("tc-fac",fb.dataset.fac);show();return}
