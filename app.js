@@ -23,7 +23,7 @@ function pickers(){
   applyTheme();
   $("#cls").innerHTML=CLASSES.map(c=>`<option ${c===prof.c?"selected":""}>${c}</option>`).join("");
   $("#spc").innerHTML=SPECS.filter(x=>x.c===prof.c).map(x=>`<option value="${esc(x.s)}" ${x.s===prof.s?"selected":""}>${esc(x.s)} · ${esc(roleLabel(x))}</option>`).join("");
-  $("#who").textContent=`${specName()} · ${roleLabel(sp())}`;
+  
 }
 const WH="https://www.wowhead.com/forever/",whs=n=>WH+"search?q="+encodeURIComponent(n);
 const IIW=30,IIH=Math.ceil(IICN/IIW);
@@ -59,6 +59,7 @@ function nav(cur){
     `<h4>Your spec</h4>`+a("spec",specName()+" guide")+a("builds","Talent builds")+a("consumes","Enchants & consumables")+a("gear","Pre-raid gear")+a("bis","BiS with raid loot")+a("gold","Gold farming")+
     `<h4>Group tools</h4>`+a("assignments","Raid assignments")+a("keys","Keys & attunements")+
     `<h4>Professions</h4>`+a("prof","Leveling guides 1–300")+a("nodes","Rare node finder");
+  {const c=$("#nav").querySelector("[aria-current=page]");$("#mcur").textContent=c?c.firstChild.textContent:"";}
 }
 
 function home(){
@@ -66,7 +67,7 @@ function home(){
   const card=x=>`<a class="card" href="#${x.id}"><img src="${x.img}" alt="" loading="lazy"><div><b>${esc(x.name)}</b><small>${esc(x.meta)}</small></div></a>`;
   const last=store.get("tc-last"),lx=D.find(x=>x.id===last);
   return `<div class="home">
-  <section class="you"><div><b>You're set up as ${esc(specName())}</b><span>${esc(roleLabel(s))}</span></div><p>Boss notes, gear and gold tips follow your spec. Change it any time with the class and spec boxes at the top.</p>
+  <section class="you"><div><b>${esc(specName())}</b><span>${esc(roleLabel(s))}</span></div><p>Boss notes, gear and gold tips follow this spec. Change it with the boxes at the top.</p>
   <div class="tiles"><a href="#spec">${esc(s.s)} guide</a><a href="#builds">Talent builds</a><a href="#consumes">Enchants &amp; consumables</a><a href="#gear">Pre-raid gear</a><a href="#bis">BiS with raid loot</a><a href="#gold">Gold farming</a></div></section>
   ${lx?`<p class="note" style="margin:0 0 10px">Last opened: <a href="#${lx.id}">${esc(lx.name)}</a></p>`:""}
   <h2>Dungeons</h2><div class="grid">${D.filter(x=>x.g==="Dungeons").map(card).join("")}</div>
@@ -391,7 +392,7 @@ function nodesView(){
   const total=zs.reduce((a,z)=>a+z[1].length,0);
   return `<div class="hd"><h2>Rare node finder</h2><span class="meta">Spawn points on the zone map</span></div>
   ${profTabs("nodes")}
-  <div class="nsel"><div><span>Herbs</span>${NODES.filter(x=>x[1]==="herb").map(chip).join("")}</div><div><span>Ore</span>${NODES.filter(x=>x[1]==="ore").map(chip).join("")}</div></div>
+  <div class="nsel"><div><span>Herbs</span><div class="nchips">${NODES.filter(x=>x[1]==="herb").map(chip).join("")}</div></div><div><span>Ore</span><div class="nchips">${NODES.filter(x=>x[1]==="ore").map(chip).join("")}</div></div></div>
   <section class="nbox">
    <div class="nhead"><h3>${ic?iIcon(ic):""}${esc(name)} <small>${skill>1?`${type==="ore"?"Mining":"Herbalism"} ${skill}`:"Any skill"} · ${total} spawn points</small></h3><p>${esc(note)}</p></div>
    <div class="ztabs" role="tablist" aria-label="Zones">${zs.map(([z,p],i)=>`<button type="button" role="tab" aria-selected="${i===zi}" class="${i===zi?"on":""}" data-nzone="${esc(z)}">${esc(z)} <small>${p.length}</small></button>`).join("")}</div>
@@ -455,7 +456,8 @@ $("#lbx").addEventListener("click",close);
 $("#lb").addEventListener("click",e=>{if(e.target.id==="lb")close()});
 addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 $("#q").addEventListener("input",e=>{const q=e.target.value.trim();if(q.length<2){const v=e.target.value;show();$("#q").value=v;return}nav("");$("#view").innerHTML=search(q)});
-addEventListener("hashchange",show);
+addEventListener("hashchange",()=>{$("#nav").classList.remove("open");$("#mtog").setAttribute("aria-expanded","false");show()});
+$("#mtog").addEventListener("click",()=>{const o=$("#nav").classList.toggle("open");$("#mtog").setAttribute("aria-expanded",o)});
 $("#nav").addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||!d.dataset.grp)return;const s=new Set(store.get("tc-nav")||[]);d.open?s.add(d.dataset.grp):s.delete(d.dataset.grp);store.set("tc-nav",[...s])},true);
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add("anim")));
 addEventListener("claude:export",e=>e.detail.setRows("#view",D.flatMap(x=>x.b.map((b,i)=>{const R=roleNotes(x,i,b);return {Instance:x.name,Step:b[0],Boss:b[1],Where:b[2],Tank:R.tank.join(" "),Healer:R.heal.join(" "),DPS:R.dps.join(" ")}}))));
