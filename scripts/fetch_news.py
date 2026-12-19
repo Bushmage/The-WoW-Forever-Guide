@@ -86,7 +86,7 @@ def parse(raw):
                 f.setdefault("d", when(c.text))
             elif k in ("description", "summary", "content", "encoded"):
                 if not f.get("x"):
-                    f["x"] = text(c.text, 320)
+                    f["x"] = re.sub(r"\s*(Continue reading|Read more)\s*[»…]*\s*$", "", text(c.text, 340), flags=re.I)
             elif k == "category":
                 f["cats"].append((c.get("term") or c.text or "").strip())
         if f.get("t") and f.get("u", "").startswith("http"):
