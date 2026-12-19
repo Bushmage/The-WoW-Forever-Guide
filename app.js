@@ -54,7 +54,7 @@ function nav(cur){
   const grp=g=>{const items=D.filter(x=>x.g===g),here=items.some(x=>x.id===cur),open=here||openSet.includes(g);
     return `<details class="grp${here?" here":""}" data-grp="${g}" ${open?"open":""}><summary><span>${g}</span><small>${items.length}</small></summary><div class="gl">${items.map(x=>a(x.id,x.name,x.b.length)).join("")}</div></details>`};
   const a=(id,name,small="")=>`<a href="#${id}" ${id===cur?'aria-current="page"':""}>${esc(name)}<small>${small}</small></a>`;
-  $("#nav").innerHTML=a("home","Home")+
+  $("#nav").innerHTML=a("home","News")+
     grp("Dungeons")+grp("Raids")+
     `<h4>Your spec</h4>`+a("spec",specName()+" guide")+a("builds","Talent builds")+a("consumes","Enchants & consumables")+a("gear","Pre-raid gear")+a("bis","BiS with raid loot")+a("gold","Gold farming")+
     `<h4>Group tools</h4>`+a("assignments","Raid assignments")+a("keys","Keys & attunements")+
@@ -62,18 +62,42 @@ function nav(cur){
   {const c=$("#nav").querySelector("[aria-current=page]");$("#mcur").textContent=c?c.firstChild.textContent:"";}
 }
 
+const NSRC={wowhead:"Wowhead",blizzard:"Blizzard",icyveins:"Icy Veins",tavern:"Warcraft Tavern",reddit:"Reddit"};
+const FOLLOW=[["Wowhead: Forever news","https://www.wowhead.com/forever/news"],["Icy Veins: WoW Forever","https://www.icy-veins.com/wow-forever/"],["Warcraft Tavern: Forever news","https://www.warcrafttavern.com/forever/news/"],["Blizzard news","https://news.blizzard.com/en-us/feed/world-of-warcraft"],["r/wowforever","https://www.reddit.com/r/wowforever/"],["@Warcraft on X","https://x.com/Warcraft"],["@WarcraftDevs on X","https://x.com/WarcraftDevs"],["@Wowhead on X","https://x.com/Wowhead"]];
+let NEWS=null,newsState="idle";
+function loadNews(){
+  if(newsState!=="idle")return;newsState="loading";
+  fetch("news.json?t="+Math.floor(Date.now()/6e5),{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+    .then(j=>{NEWS=j;newsState="ok"}).catch(()=>{newsState="err"})
+    .finally(()=>{if((location.hash||"#home")==="#home")show()});
+}
+function ago(iso){
+  const m=Math.round((Date.now()-Date.parse(iso))/6e4);
+  return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago";
+}
+function dayLabel(iso){
+  const d=new Date(iso),t=new Date(),y=new Date(t-864e5),same=(a,b)=>a.toDateString()===b.toDateString();
+  return same(d,t)?"Today":same(d,y)?"Yesterday":d.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"});
+}
 function home(){
-  const s=sp();
-  const card=x=>`<a class="card" href="#${x.id}"><img src="${x.img}" alt="" loading="lazy"><div><b>${esc(x.name)}</b><small>${esc(x.meta)}</small></div></a>`;
-  const last=store.get("tc-last"),lx=D.find(x=>x.id===last);
-  return `<div class="home">
-  <section class="you"><div><b>${esc(specName())}</b><span>${esc(roleLabel(s))}</span></div><p>Boss notes, gear and gold tips follow this spec. Change it with the boxes at the top.</p>
-  <div class="tiles"><a href="#spec">${esc(s.s)} guide</a><a href="#builds">Talent builds</a><a href="#consumes">Enchants &amp; consumables</a><a href="#gear">Pre-raid gear</a><a href="#bis">BiS with raid loot</a><a href="#gold">Gold farming</a></div></section>
-  ${lx?`<p class="note" style="margin:0 0 10px">Last opened: <a href="#${lx.id}">${esc(lx.name)}</a></p>`:""}
-  <h2>Dungeons</h2><div class="grid">${D.filter(x=>x.g==="Dungeons").map(card).join("")}</div>
-  <h2>Raids</h2><div class="grid">${D.filter(x=>x.g==="Raids").map(x=>x.img?card(x):`<a class="card plain" href="#${x.id}"><b>${esc(x.name)}</b><br><small>${esc(x.meta)} · phase notes</small></a>`).join("")}</div>
-  <h2>Group tools</h2><div class="grid"><a class="card plain" href="#assignments"><b>Raid assignments</b><br><small>Tank and healer sheets for every raid boss</small></a><a class="card plain" href="#keys"><b>Keys & attunements</b><br><small>Checklist plus Watchers rep</small></a></div>
-  <h2>Professions</h2><div class="grid"><a class="card plain" href="#prof"><b>Leveling guides 1–300</b><br><small>Every profession, step by step for Forever</small></a><a class="card plain" href="#nodes"><b>Rare node finder</b><br><small>Black Lotus, Rich and Heavy Thorium and more, with coordinates</small></a></div></div>`;
+  loadNews();
+  const follow=`<section class="follow"><h3>Follow the sources</h3><div>${FOLLOW.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join("")}</div><p class="note">X (Twitter) posts can't be pulled in, since X closed its free feed. Wowhead and Icy Veins repost the big Blizzard announcements.</p></section>`;
+  if(!NEWS)return `<div class="hd"><h2>WoW Forever news</h2></div><p class="note">${newsState==="err"?"The news feed couldn't be loaded right now. Try the sources below.":"Loading the latest news…"}</p>${follow}`;
+  const want=store.get("tc-nsrc")||"all";
+  const have=NEWS.sources.filter(x=>NEWS.items.some(i=>i.s===x.id));
+  const cur=have.some(x=>x.id===want)?want:"all";
+  const list=NEWS.items.filter(i=>cur==="all"||i.s===cur);
+  let last="",rows="";
+  for(const i of list){
+    const day=i.d?dayLabel(i.d):"Earlier";
+    if(day!==last){rows+=`${last?"</ul>":""}<h3 class="nday">${esc(day)}</h3><ul class="news">`;last=day}
+    rows+=`<li><a href="${esc(i.u)}" target="_blank" rel="noopener"><span class="nsrc ns-${esc(i.s)}">${esc(NSRC[i.s]||i.s)}</span><b>${esc(i.t)}</b>${i.x?`<span class="nx">${esc(i.x)}</span>`:""}</a></li>`;
+  }
+  rows+=last?"</ul>":"";
+  return `<div class="hd"><h2>WoW Forever news</h2><span class="meta">Updated ${esc(ago(NEWS.updated))}</span></div>
+  <div class="nfil" role="group" aria-label="Filter by source"><button type="button" data-nsrc="all" class="${cur==="all"?"on":""}">All</button>${have.map(x=>`<button type="button" data-nsrc="${x.id}" class="${cur===x.id?"on":""}">${esc(x.name)}</button>`).join("")}</div>
+  ${rows||`<p class="note">Nothing new from this source.</p>`}
+  ${follow}`;
 }
 
 const RLAB={tank:"Tank",heal:"Healer",dps:"DPS",melee:"Melee DPS",ranged:"Ranged DPS"};
@@ -353,6 +377,14 @@ function profTabs(cur){const ic=k=>(PROFS[k]||GATHER[k]).ic;
 function learnCell(st){const [,, , , , ,src,lk]=st;if(src==="Known"||src==="Trainer")return `<span class="lrn">${src}</span>`;
   const m=src.match(/^(Vendor|Drop|Source unknown)\s+(.*)$/);const kind=m?m[1]:"",rest=m?m[2]:src;const it=lk.find(x=>x[0]==="i");
   return `<span class="lrn">${esc(kind)}</span> ${it?`<a href="${WH}item=${it.slice(1)}" target="_blank" rel="noopener">${esc(rest)}</a>`:esc(rest)}`}
+function recSec(k){
+  const R=RECIPES[k];if(!R)return "";
+  const link=n=>/^Tier sets|^Neck enchants/.test(n)?`<b>${esc(n)}</b>`:`<a href="${whs(n.split(" / ")[0].replace(/ and (other|six|five).*$/,"").replace(/^Manual: /,""))}" target="_blank" rel="noopener"><b>${esc(n)}</b></a>`;
+  return `<section class="sec rsrc" id="rsrc"><h3>Where to get popular and rare recipes</h3>
+  ${R.vendors?`<p class="note" style="margin:0 0 4px"><b>Merchant's Favor vendors:</b> ${esc(R.vendors)}. You earn Favor by turning in Waylaid Supply crates. Most 60+ Favor recipes need Friendly or Honored.</p>`:""}
+  ${R.groups.map(([g,rs])=>`<h4 class="rg">${esc(g)}</h4><div class="scroll"><table class="as rtab"><thead><tr><th>Recipe</th><th>Skill</th><th>Where</th><th>Cost</th></tr></thead><tbody>${rs.map(([n,sk,w,c,note])=>`<tr><td>${link(n)}${note?`<div class="pn">${esc(note)}</div>`:""}</td><td class="sk">${sk||"–"}</td><td>${esc(w)}</td><td class="rc${/Rare|%|rarely/.test(c+note)?" rare":""}">${esc(c)}</td></tr>`).join("")}</tbody></table></div>`).join("")}
+  <p class="note">From MetaForge's vendor recipe guide, ConquestCapped's list of new Forever recipes, Warcraft Tavern's plans and patterns guides and Method's alchemy list. Classic drop sources such as the flask recipes come from player reports in Forever, so treat the boss as likely, not certain.</p></section>`;
+}
 function profView(k){
   if(GATHER[k])return gatherView(k);
   const P=PROFS[k],sk=+(store.get("tc-pskill-"+k)||0),hide=!!store.get("tc-phide");
@@ -366,9 +398,11 @@ function profView(k){
   <p class="why">${esc(P.tip)}</p>
   <div class="pctl"><label>Your ${esc(P.n)} skill <input type="number" min="0" max="300" inputmode="numeric" id="pskill" data-prof="${k}" value="${sk||""}" placeholder="0"></label>
   <label><input type="checkbox" id="phide" ${hide?"checked":""}> Hide finished steps</label>
+  ${RECIPES[k]?`<button type="button" class="jump" data-jump="rsrc">Recipe sources ↓</button>`:""}
   ${cur>=0&&sk?`<span class="pnow">Next: <b>${esc(P.s[cur][2])}</b> until ${P.s[cur][1]}</span>`:sk>=300?`<span class="pnow">Maxed out</span>`:""}</div>
   <div class="scroll"><table class="as ptab"><thead><tr><th>Skill</th><th>Make</th><th>Materials</th><th>Learn from</th></tr></thead><tbody>${rows}</tbody></table></div>
   <details class="shop"><summary>Shopping list ${sk?`from skill ${sk}`:"for 1–300"} (${shop.length} items)</summary><ul class="cols">${shop.map(([id,[n,q]])=>`<li><b>${q}</b> ${itemA(n,+id,1)}</li>`).join("")}</ul><p class="note">Counts assume every craft gives a point; expect a few extra crafts once recipes turn yellow.</p></details>
+  ${recSec(k)}
   <p class="note">Steps from Wowhead's <a href="https://www.wowhead.com/forever/profession-leveling-guides/${k}" target="_blank" rel="noopener">Tried &amp; Tested in Forever ${esc(P.n)} guide</a> (updated ${esc(P.u)}), which is checked against Forever's data. Forever moved when many recipes turn grey, so Classic guides can stall. Train the next rank as soon as you can.</p>`;
 }
 function gatherView(k){
@@ -411,6 +445,7 @@ function show(){
   const id=(location.hash||"#home").slice(1);
   const x=D.find(z=>z.id===id),v=V[id],pk=id.startsWith("prof-")&&(PROFS[id.slice(5)]||GATHER[id.slice(5)])?id.slice(5):id==="prof"?(store.get("tc-prof")||"alchemy"):"";
   if(pk)store.set("tc-prof",pk);
+  {const ci=["Warrior","Paladin","Hunter","Rogue","Priest","Shaman","Mage","Warlock","Druid"].indexOf(prof.c),el=$("#cicon");if(el){el.style.backgroundPosition=(ci<0?0:ci*12.5)+"% 0";el.setAttribute("aria-label",prof.c+" class icon");el.title=prof.c}}
   pickers();nav(x?x.id:pk?"prof":id==="nodes"?"nodes":v?id:"home");
   $("#view").innerHTML=x?inst(x):pk?profView(pk):id==="nodes"?nodesView():id==="spec"?specView():id==="gear"?gearView():id==="gold"?goldView():id==="builds"?buildsView():id==="consumes"?consumesView():id==="bis"?bisView():id==="assignments"?assign():id==="keys"?keys():home();
   if(x)store.set("tc-last",x.id);
@@ -457,6 +492,7 @@ $("#lb").addEventListener("click",e=>{if(e.target.id==="lb")close()});
 addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 $("#q").addEventListener("input",e=>{const q=e.target.value.trim();if(q.length<2){const v=e.target.value;show();$("#q").value=v;return}nav("");$("#view").innerHTML=search(q)});
 addEventListener("hashchange",()=>{$("#nav").classList.remove("open");$("#mtog").setAttribute("aria-expanded","false");show()});
+document.addEventListener("click",e=>{const j=e.target.closest("[data-jump]");if(j){const t=document.getElementById(j.dataset.jump);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});return}const b=e.target.closest("[data-nsrc]");if(b){store.set("tc-nsrc",b.dataset.nsrc);show()}});
 $("#mtog").addEventListener("click",()=>{const o=$("#nav").classList.toggle("open");$("#mtog").setAttribute("aria-expanded",o)});
 $("#nav").addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||!d.dataset.grp)return;const s=new Set(store.get("tc-nav")||[]);d.open?s.add(d.dataset.grp):s.delete(d.dataset.grp);store.set("tc-nav",[...s])},true);
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add("anim")));
