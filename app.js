@@ -63,7 +63,7 @@ function nav(cur){
 }
 
 const NSRC={wowhead:"Wowhead",blizzard:"Blizzard",icyveins:"Icy Veins",tavern:"Warcraft Tavern",reddit:"Reddit"};
-const FOLLOW=[["Wowhead: Forever news","https://www.wowhead.com/forever/news"],["Icy Veins: WoW Forever","https://www.icy-veins.com/wow-forever/"],["Warcraft Tavern: Forever news","https://www.warcrafttavern.com/forever/news/"],["Blizzard news","https://news.blizzard.com/en-us/feed/world-of-warcraft"],["r/wowforever","https://www.reddit.com/r/wowforever/"],["@Warcraft on X","https://x.com/Warcraft"],["@WarcraftDevs on X","https://x.com/WarcraftDevs"],["@Wowhead on X","https://x.com/Wowhead"]];
+const FOLLOW=[["Wowhead: Forever news","https://www.wowhead.com/forever/news"],["Icy Veins: WoW Forever","https://www.icy-veins.com/wow-forever/"],["Warcraft Tavern: Forever news","https://www.warcrafttavern.com/forever/news/"],["Blizzard news","https://news.blizzard.com/en-us/feed/world-of-warcraft"],["r/classicwow","https://www.reddit.com/r/classicwow/"],["@Warcraft on X","https://x.com/Warcraft"],["@WarcraftDevs on X","https://x.com/WarcraftDevs"],["@Wowhead on X","https://x.com/Wowhead"]];
 let NEWS=null,newsState="idle";
 function loadNews(){
   if(newsState!=="idle")return;newsState="loading";

@@ -7,7 +7,7 @@ one that answers with a parsable feed is used. A source that fails keeps
 its items from the previous news.json so one bad fetch never empties the page.
 """
 import html, json, re, sys, urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from xml.etree import ElementTree as ET
 
@@ -19,10 +19,6 @@ SOURCES = [
     {"id": "wowhead", "name": "Wowhead", "home": "https://www.wowhead.com/forever/news",
      "feeds": ["https://www.wowhead.com/news/rss/forever", "https://www.wowhead.com/news/rss/all"],
      "only": "category"},
-    {"id": "blizzard", "name": "Blizzard", "home": "https://news.blizzard.com/en-us/feed/world-of-warcraft",
-     "feeds": ["https://news.blizzard.com/en-us/rss/world-of-warcraft",
-               "https://news.blizzard.com/en-us/feed/world-of-warcraft/rss"],
-     "only": "any"},
     {"id": "icyveins", "name": "Icy Veins", "home": "https://www.icy-veins.com/wow-forever/",
      "feeds": ["https://wp-prod.icy-veins.com/category/wow-forever/feed/",
                "https://www.icy-veins.com/wow-forever/news/rss",
@@ -31,11 +27,14 @@ SOURCES = [
     {"id": "tavern", "name": "Warcraft Tavern", "home": "https://www.warcrafttavern.com/forever/news/",
      "feeds": ["https://www.warcrafttavern.com/forever/news/feed/", "https://www.warcrafttavern.com/feed/"],
      "only": "any"},
-    {"id": "reddit", "name": "Reddit", "home": "https://www.reddit.com/r/wowforever/",
-     "feeds": ["https://www.reddit.com/r/wowforever/top/.rss?t=day", "https://old.reddit.com/r/wowforever/.rss"],
-     "only": None},
+    {"id": "reddit", "name": "Reddit", "home": "https://www.reddit.com/r/classicwow/",
+     "feeds": ["https://www.reddit.com/r/classicwow/search.rss?q=forever&restrict_sr=1&sort=new",
+               "https://old.reddit.com/r/classicwow/search.rss?q=forever&restrict_sr=1&sort=new",
+               "https://www.reddit.com/r/classicwow/.rss"],
+     "only": "any"},
 ]
 PER_SOURCE, TOTAL = 25, 120
+KEEP_DAYS = 14  # saved items from a source that fails are dropped after this
 
 
 def get(url):
@@ -127,7 +126,8 @@ def main(path):
                 items.append({"t": i["t"], "u": i["u"], "s": src["id"], "d": i.get("d"), "x": i.get("x", "")})
             status.append({"id": src["id"], "name": src["name"], "home": src["home"], "ok": True, "n": len(got[:PER_SOURCE]), "feed": used})
         else:
-            prev = [i for i in old.get("items", []) if i.get("s") == src["id"]]
+            cutoff = (datetime.now(timezone.utc) - timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            prev = [i for i in old.get("items", []) if i.get("s") == src["id"] and (i.get("d") or "") >= cutoff]
             items.extend(prev)
             status.append({"id": src["id"], "name": src["name"], "home": src["home"], "ok": False, "n": len(prev), "err": err or "nothing about Forever"})
         print(src["name"], status[-1], file=sys.stderr)
