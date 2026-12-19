@@ -157,11 +157,17 @@ nav .grp+h4{margin-top:16px}
 .nday{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:20px 0 8px}
 .news{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .news li+li{border-top:1px solid var(--line)}
-.news a{display:grid;grid-template-columns:118px 1fr;gap:2px 14px;padding:12px 16px;color:var(--ink);text-decoration:none}
+.news a{display:grid;grid-template-columns:160px minmax(0,1fr);gap:16px;align-items:start;padding:14px 16px;color:var(--ink);text-decoration:none}
 .news a:hover{background:var(--chip)}
+.nth{position:relative;display:block;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--chip)}
+.nth img{display:block;width:100%;height:100%;object-fit:cover}
+.nth em{display:none}
+.nth.none{display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,currentColor 14%,var(--panel));border:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+.nth.none em{display:block;font-style:normal;font-size:13px;font-weight:700}
+.nbody{display:flex;flex-direction:column;gap:3px;min-width:0}
 .news b{font-weight:650;line-height:1.35}
-.news .nx{grid-column:2;color:var(--mute);font-size:14.5px;line-height:1.5;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.nsrc{grid-row:span 2;font-size:12px;font-weight:700;padding-top:3px;color:var(--mute)}
+.news .nx{color:var(--mute);font-size:14.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nsrc{font-size:12px;font-weight:700}
 .nsrc::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:currentColor;vertical-align:1px}
 .ns-wowhead{color:light-dark(#b4441b,#f08a5d)}.ns-blizzard{color:light-dark(#1f63c6,#7fb2ff)}.ns-icyveins{color:light-dark(#0e7490,#67d4ea)}.ns-tavern{color:light-dark(#8a4a12,#e0a96a)}.ns-reddit{color:light-dark(#c2410c,#ff9b6b)}
 .follow{margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
@@ -170,7 +176,7 @@ nav .grp+h4{margin-top:16px}
 .follow a{font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--chip);color:var(--ink);text-decoration:none}
 .follow a:hover{background:var(--war);color:var(--onwar,#21180f)}
 .follow .note{margin-top:10px}
-@media (max-width:560px){.news a{grid-template-columns:1fr;padding:12px 14px}.nsrc{grid-row:auto;padding:0}.news .nx{grid-column:1}}
+@media (max-width:560px){.news a{grid-template-columns:104px minmax(0,1fr);gap:12px;padding:12px}.news .nx{-webkit-line-clamp:2;font-size:14px}.nth.none em{font-size:11px;text-align:center;padding:0 4px}}
 header{position:relative}
 .cicon{flex:none;width:36px;height:36px;border-radius:8px;border:1px solid var(--red);background:#111 url(class-icons.jpg?v=1) 0 0/900% 100% no-repeat;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 header h1.logo a{display:inline-flex;align-items:center;gap:12px}
@@ -335,7 +341,7 @@ a.it .ii{text-decoration:none}a.it:hover .ii{filter:brightness(1.15)}
 <div id="lb" role="dialog" aria-label="Route map, full size"><button id="lbx" type="button">Close</button><img id="lbi" alt=""></div>
 <footer>Boss notes and spec guides are condensed from community guides and dungeon walkthroughs as of mid-December 2026. Forever raids are still being hotfixed, so numbers and timings can shift. Route maps are drawn on your own DungeonJournal screenshots. A "?" means I identified that boss from its icon, so check it in game.</footer>
 
-<script src="data.js?v=6a6f2167"></script>
-<script src="app.js?v=6a6f2167"></script>
+<script src="data.js?v=c1928900"></script>
+<script src="app.js?v=c1928900"></script>
 </body>
 </html>

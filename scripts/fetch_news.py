@@ -6,7 +6,7 @@ Standard library only. Each source lists candidate feed URLs; the first
 one that answers with a parsable feed is used. A source that fails keeps
 its items from the previous news.json so one bad fetch never empties the page.
 """
-import html, json, re, sys, urllib.request
+import hashlib, html, io, json, os, re, sys, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from xml.etree import ElementTree as ET
@@ -105,6 +105,64 @@ def keep(src, it):
     return any(FOREVER.search(v) for v in [it["t"], it["u"], *it["cats"]])
 
 
+THUMB_DIR, THUMB_W, THUMB_H, THUMB_TRIES = "thumbs", 320, 180, 40
+OG = re.compile(r'<meta[^>]+(?:property|name)=["\'](?:og:image(?::secure_url)?|twitter:image)["\'][^>]*>', re.I)
+CONTENT = re.compile(r'content=["\']([^"\']+)["\']', re.I)
+
+
+def og_image(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA.replace("WoWForeverGuideNews/1.0", "Mozilla/5.0"), "Accept": "text/html"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        page = r.read(800_000).decode("utf-8", "replace")
+    for tag in OG.findall(page):
+        m = CONTENT.search(tag)
+        if m:
+            return urllib.parse.urljoin(url, html.unescape(m.group(1)).strip())
+    return None
+
+
+def save_thumb(img_url, path):
+    from PIL import Image  # installed by the workflow
+    req = urllib.request.Request(img_url, headers={"User-Agent": UA, "Accept": "image/*"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        data = r.read(8_000_000)
+    im = Image.open(io.BytesIO(data)).convert("RGB")
+    scale = max(THUMB_W / im.width, THUMB_H / im.height)
+    im = im.resize((max(THUMB_W, round(im.width * scale)), max(THUMB_H, round(im.height * scale))), Image.LANCZOS)
+    left, top = (im.width - THUMB_W) // 2, (im.height - THUMB_H) // 2
+    im.crop((left, top, left + THUMB_W, top + THUMB_H)).save(path, "WEBP", quality=72, method=6)
+
+
+def add_thumbs(items, missing):
+    os.makedirs(THUMB_DIR, exist_ok=True)
+    tries = 0
+    for i in items:
+        key = hashlib.sha1(i["u"].encode()).hexdigest()[:12]
+        path = f"{THUMB_DIR}/{key}.webp"
+        if os.path.exists(path):
+            i["img"] = path
+            continue
+        i.pop("img", None)
+        if key in missing or tries >= THUMB_TRIES:
+            continue
+        tries += 1
+        try:
+            src = og_image(i["u"])
+            if not src:
+                raise ValueError("no preview image")
+            save_thumb(src, path)
+            i["img"] = path
+        except Exception as e:
+            missing.add(key)
+            print("thumb", i["u"][:80], type(e).__name__, str(e)[:60], file=sys.stderr)
+    keep = {i["img"] for i in items if i.get("img")}
+    for f in os.listdir(THUMB_DIR):
+        if f.endswith(".webp") and f"{THUMB_DIR}/{f}" not in keep:
+            os.remove(f"{THUMB_DIR}/{f}")
+    live = {hashlib.sha1(i["u"].encode()).hexdigest()[:12] for i in items}
+    return sorted(missing & live)
+
+
 def main(path):
     try:
         old = json.load(open(path))
@@ -138,7 +196,13 @@ def main(path):
             continue
         seen.update([i["u"], key])
         uniq.append(i)
-    data = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "sources": status, "items": uniq[:TOTAL]}
+    uniq = uniq[:TOTAL]
+    try:
+        nothumb = add_thumbs(uniq, set(old.get("nothumb", [])))
+    except Exception as e:  # thumbnails are a bonus; never block the news
+        print("thumbnails skipped:", e, file=sys.stderr)
+        nothumb = old.get("nothumb", [])
+    data = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "sources": status, "items": uniq, "nothumb": nothumb}
     if not any(s["ok"] for s in status) and old.get("items"):
         print("every source failed; keeping the old file", file=sys.stderr)
         return

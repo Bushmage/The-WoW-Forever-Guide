@@ -91,7 +91,8 @@ function home(){
   for(const i of list){
     const day=i.d?dayLabel(i.d):"Earlier";
     if(day!==last){rows+=`${last?"</ul>":""}<h3 class="nday">${esc(day)}</h3><ul class="news">`;last=day}
-    rows+=`<li><a href="${esc(i.u)}" target="_blank" rel="noopener"><span class="nsrc ns-${esc(i.s)}">${esc(NSRC[i.s]||i.s)}</span><b>${esc(i.t)}</b>${i.x?`<span class="nx">${esc(i.x)}</span>`:""}</a></li>`;
+    const th=i.img&&/^thumbs\/[0-9a-f]{12}\.webp$/.test(i.img)?`<img src="${i.img}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('none');this.remove()">`:"";
+    rows+=`<li><a href="${esc(i.u)}" target="_blank" rel="noopener"><span class="nth${th?"":" none"} ns-${esc(i.s)}">${th}<em>${esc(NSRC[i.s]||i.s)}</em></span><span class="nbody"><span class="nsrc ns-${esc(i.s)}">${esc(NSRC[i.s]||i.s)}</span><b>${esc(i.t)}</b>${i.x?`<span class="nx">${esc(i.x)}</span>`:""}</span></a></li>`;
   }
   rows+=last?"</ul>":"";
   return `<div class="hd"><h2>WoW Forever news</h2><span class="meta">Updated ${esc(ago(NEWS.updated))}</span></div>
