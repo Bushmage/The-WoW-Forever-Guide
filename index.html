@@ -124,13 +124,12 @@ header p{margin:4px 0 0;font-size:16px}
 @media (max-width:480px){</style>
 <header>
   <div class="top">
-    <h1 class="logo"><a href="#home">The WoW Forever Guide</a></h1>
+    <h1 class="logo"><a href="#home"><span id="cicon" class="cicon" role="img"></span><span>The WoW Forever Guide</span></a></h1>
     <div class="ctl">
       <label><span class="vh">Class</span><select id="cls" aria-label="Your class"></select></label>
       <label><span class="vh">Spec</span><select id="spc" aria-label="Your spec"></select></label>
       <input id="q" type="search" placeholder="Search dungeons, bosses, specs" aria-label="Search a dungeon, boss or spec" autocomplete="off">
     </div>
-    <span id="cicon" class="cicon" role="img"></span>
   </div>
 </header>
 
@@ -173,8 +172,9 @@ nav .grp+h4{margin-top:16px}
 .follow .note{margin-top:10px}
 @media (max-width:560px){.news a{grid-template-columns:1fr;padding:12px 14px}.nsrc{grid-row:auto;padding:0}.news .nx{grid-column:1}}
 header{position:relative}
-.cicon{flex:none;margin-left:-14px;width:40px;height:40px;border-radius:9px;border:1px solid var(--red);background:#111 url(class-icons.jpg?v=1) 0 0/900% 100% no-repeat;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-@media (max-width:760px){.cicon{margin:0;position:absolute;top:10px;right:max(4vw,16px);width:36px;height:36px}header h1.logo{padding-right:48px}}
+.cicon{flex:none;width:36px;height:36px;border-radius:8px;border:1px solid var(--red);background:#111 url(class-icons.jpg?v=1) 0 0/900% 100% no-repeat;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+header h1.logo a{display:inline-flex;align-items:center;gap:12px}
+@media (max-width:560px){.cicon{width:30px;height:30px;border-radius:7px}header h1.logo a{gap:10px}}
 .rsrc{margin-top:18px}.rsrc .rg{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:16px 0 6px}
 .rtab{table-layout:fixed;width:100%;min-width:640px}.rtab td{vertical-align:top}
 .rtab th:nth-child(1){width:34%}.rtab th:nth-child(2){width:82px}.rtab th:nth-child(4){width:21%}
