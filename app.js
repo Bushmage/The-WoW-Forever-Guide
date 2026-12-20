@@ -222,12 +222,16 @@ function buildsView(){
 function consumesView(){
   const s=sp(),e=ENCH[s.c+"|"+s.s];if(!e)return "<p>No data for this spec yet.</p>";
   const [kid,sl]=e,K=KIT[kid];
-  const row=(a,b)=>{if(!b)return "";const l=linkCons(b);return `<tr><th scope="row">${esc(a)}</th><td>${l.includes('class="it')?l:`<span class="en">${iiAt(IIX.ench)}${l}</span>`}</td></tr>`};
-  const ench=row("Head & legs (arcanum)",K.head)+row("Shoulders",K.shoulder)+row("Necklace (new in Forever)",K.neck)+Object.entries(sl).map(([k,v])=>row(k,v)).join("");
+  const row=(a,b,keys)=>{if(!b)return "";const l=linkCons(b);if(l.includes('class="it'))return `<tr><th scope="row">${esc(a)}</th><td>${l}</td></tr>`;
+    const ks=(keys||[]).filter(k=>enchFind(k));
+    return `<tr><th scope="row">${esc(a)}</th><td><span class="en${ks.length?" ench":""}"${ks.length?` tabindex="0" data-ench="${esc(ks.join(";"))}"`:""}>${iiAt(IIX.ench)}${l}</span></td></tr>`};
+  const neckKey=t=>"N:"+(/Healing/.test(t)?"Healing":/Spell Power/.test(t)?"Spell Power":/Agility/.test(t)?"Agility":"Strength");
+  const slotKeys=(k,v)=>{const b=v.replace(/\s*\(.*\)$/,"");return ["S:"+k+"|"+b,/\+25 Strength on a 2H/.test(v)?"S:2H|Strength":""]};
+  const ench=row("Head & legs (arcanum)",K.head)+row("Shoulders",K.shoulder)+row("Necklace (new in Forever)",K.neck,K.neck?[neckKey(K.neck)]:[])+Object.entries(sl).map(([k,v])=>row(k,v,slotKeys(k,v))).join("");
   const cons=row("Flask",K.flask)+row("Elixirs",K.elix)+row("Food",K.food)+row("Weapon oil / stone",K.weapon)+row("Potions",K.pot);
   return `<div class="hd"><h2>${esc(specName())}: enchants &amp; consumables</h2><span class="meta">${esc(roleLabel(s))}</span></div>
   <div class="two ec"><section class="sec"><h3>Enchants</h3><table class="kv"><tbody>${ench}</tbody></table>
-  <p class="note">Rings can't be enchanted yet. Crusader needs Enchanting 300. The shoulder items come from reputations and may not be available to you yet.</p></section>
+  <p class="note">Hover or tap an enchant to see what it does and the materials. Rings can't be enchanted yet. Crusader needs Enchanting 300. The shoulder items come from reputations and may not be available to you yet.</p></section>
   <section class="sec"><h3>Raid consumables</h3><table class="kv"><tbody>${cons}</tbody></table></section></div>
   <section class="sec"><h3>What stacks in Forever</h3><ul>${STACK.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>
   <p class="note">Sources: back to off-hand enchants from <a href="https://timesaver.gg/tools/wow-forever/bis/enchants" target="_blank" rel="noopener">Timesaver</a> (picked by stat weights, checked Dec 12, 2026); head, legs, shoulder and necklace from <a href="https://rankedboost.com/world-of-warcraft/forever/enchants/" target="_blank" rel="noopener">Rankedboost</a> (Forever game data); consumables and stacking rules from <a href="https://conquestcapped.com/guides/wow-forever/raid-consumables/" target="_blank" rel="noopener">Conquestcapped</a> (Dec 16, 2026). Forever is still being hotfixed, so check prices and tooltips in game.</p>`;
@@ -320,12 +324,13 @@ function fetchTip(id){
 }
 function tipExtra(id){
   const L=LIX[id],b=BISBY[id];
-  return (L?`<div class="ttx">Drops from ${esc(L.src)}</div>`:"")+(b?`<div class="ttx ttb">BiS for ${esc(b.slice(0,3).join(", "))}${b.length>3?` and ${b.length-3} more`:""}</div>`:"")+(lastPtr==="touch"?`<div class="ttx tth">Tap again to open on Wowhead</div>`:"");
+  return (EIX[id]?`<div class="ttx">${esc(EIX[id].x)}</div>`:"")+(L?`<div class="ttx">Drops from ${esc(L.src)}</div>`:"")+(b?`<div class="ttx ttb">BiS for ${esc(b.slice(0,3).join(", "))}${b.length>3?` and ${b.length-3} more`:""}</div>`:"")+(lastPtr==="touch"?`<div class="ttx tth">Tap again to open on Wowhead</div>`:"");
 }
 function tipLocal(id,a){
   const L=LIX[id],T=TIPS[id],q=(a.className.match(/\bq(\d)\b/)||[])[1]||3;
   let h=`<div class="ttn q${q}">${esc(a.textContent)}</div>`;
   if(T)h+=T[2].map(l=>Array.isArray(l)?`<div class="ttr"><span>${esc(l[0])}</span><span>${esc(l[1]||"")}</span></div>`:`<div${/^\|cff1eff00/i.test(l)?' class="q2"':""}>${esc(l.replace(/\|c[0-9a-f]{8}|\|r/gi,""))}</div>`).join("");
+  else if(EIX[id])h+=`<div class="q2">${esc(EIX[id].e)}</div>`;
   else if(L)h+=`<div>${esc(L.s)}</div>`;else if(BSLOT[id])h+=`<div>${esc(BSLOT[id])}</div>`;
   return h;
 }
@@ -347,23 +352,36 @@ function showTip(a){
 }
 function hideTip(){tipEl=null;tip.classList.remove("on")}
 const STAT=["","Changed for Forever","New in Forever"];
+const enchFind=k=>{if(!k)return null;const [t,v]=[k.slice(0,1),k.slice(2)];return t==="S"?ENCHD[v]:t==="N"?ENCHN[v]:null};
+const EIX={};for(const [n,v] of Object.entries(CONS))for(const [key,x] of Object.entries(ENCHI))if(n.includes(key))EIX[v[0]]=x;
+function enchHTML(x){
+  return `<div class="ttn q">${esc(x.n)}</div><div class="q2">${esc(x.e)}</div>`+
+  (x.k?`<div class="ttx">Requires Enchanting ${x.k}</div>`:"")+
+  (x.m.length?`<div class="ttm"><div class="ttmh">Materials</div>${x.m.map(([q,n])=>`<div class="ttr"><span>${n==="?"?`<i>Not yet named by sources</i>`:esc(n)}</span><span>×${q}</span></div>`).join("")}</div>`:"")+
+  (x.x?`<div class="ttx">${esc(x.x)}</div>`:"")+(x.new?`<div class="ttx ttb">New in Forever</div>`:"");
+}
+function showEnch(el){
+  tipEl=el;tip.innerHTML=el.dataset.ench.split(";").map(enchFind).filter(Boolean).map(enchHTML).join('<div class="ttsep"></div>');
+  tip.classList.add("on");placeTip();
+}
+const showT=el=>el.classList.contains("ench")?showEnch(el):showTal(el);
 function showTal(el){
   const [c,ti,i,r]=el.dataset.tal.split("|"),t=TAL[c][+ti].t[+i];tipEl=el;
   tip.innerHTML=`<div class="ttn q">${esc(t[0])}</div><div>${+r>=0?`Rank ${r}/${t[3]}`:`${t[3]} rank${t[3]>1?"s":""}`} · ${esc(TAL[c][+ti].n)}, row ${t[1]}</div>${t[4]?`<div class="ttx">Requires ${esc(t[4])}</div>`:""}${t[6]?`<div class="ttx ttb">${STAT[t[6]]}</div>`:""}`;
   tip.classList.add("on");placeTip();
 }
 document.addEventListener("pointerdown",e=>{lastPtr=e.pointerType||"mouse"},true);
-document.addEventListener("mouseover",e=>{if(lastPtr==="touch")return;const tl=e.target.closest&&e.target.closest(".tal");if(tl){if(tl!==tipEl){mx=e.clientX;my=e.clientY;showTal(tl)}return}const a=e.target.closest&&e.target.closest("a.it[data-id]");if(a&&a!==tipEl){mx=e.clientX;my=e.clientY;showTip(a)}});
+document.addEventListener("mouseover",e=>{if(lastPtr==="touch")return;const tl=e.target.closest&&e.target.closest(".tal,.ench");if(tl){if(tl!==tipEl){mx=e.clientX;my=e.clientY;showT(tl)}return}const a=e.target.closest&&e.target.closest("a.it[data-id]");if(a&&a!==tipEl){mx=e.clientX;my=e.clientY;showTip(a)}});
 document.addEventListener("mousemove",e=>{if(tipEl&&lastPtr!=="touch"){mx=e.clientX;my=e.clientY;placeTip()}});
-document.addEventListener("mouseout",e=>{if(tipEl&&lastPtr!=="touch"&&e.target.closest&&e.target.closest("a.it,.tal")===tipEl&&!tipEl.contains(e.relatedTarget))hideTip()});
+document.addEventListener("mouseout",e=>{if(tipEl&&lastPtr!=="touch"&&e.target.closest&&e.target.closest("a.it,.tal,.ench")===tipEl&&!tipEl.contains(e.relatedTarget))hideTip()});
 document.addEventListener("click",e=>{
-  const tl=e.target.closest&&e.target.closest(".tal");
-  if(tl){if(lastPtr==="touch"){const r=tl.getBoundingClientRect();mx=r.left;my=r.bottom;tipEl===tl?hideTip():showTal(tl)}return}
+  const tl=e.target.closest&&e.target.closest(".tal,.ench");
+  if(tl){if(lastPtr==="touch"){const r=tl.getBoundingClientRect();mx=r.left;my=r.bottom;tipEl===tl?hideTip():showT(tl)}return}
   const a=e.target.closest&&e.target.closest("a.it[data-id]");
   if(lastPtr==="touch"&&a){if(tipEl!==a){e.preventDefault();const r=a.getBoundingClientRect();mx=r.left;my=r.bottom;showTip(a)}else hideTip();return}
   if(tipEl&&!a)hideTip();
 },true);
-document.addEventListener("focusin",e=>{const tl=e.target.closest&&e.target.closest(".tal");if(tl){if(lastPtr==="touch")return;const r=tl.getBoundingClientRect();mx=r.left;my=r.bottom;showTal(tl);return}const a=e.target.closest&&e.target.closest("a.it[data-id]");if(a&&lastPtr!=="touch"){const r=a.getBoundingClientRect();mx=r.left;my=r.bottom;showTip(a)}});
+document.addEventListener("focusin",e=>{const tl=e.target.closest&&e.target.closest(".tal,.ench");if(tl){if(lastPtr==="touch")return;const r=tl.getBoundingClientRect();mx=r.left;my=r.bottom;showT(tl);return}const a=e.target.closest&&e.target.closest("a.it[data-id]");if(a&&lastPtr!=="touch"){const r=a.getBoundingClientRect();mx=r.left;my=r.bottom;showTip(a)}});
 document.addEventListener("focusout",e=>{if(e.target===tipEl)hideTip()});
 addEventListener("scroll",()=>{if(tipEl&&lastPtr==="touch")hideTip()},{passive:true});
 addEventListener("keydown",e=>{if(e.key==="Escape")hideTip()});
