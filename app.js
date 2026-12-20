@@ -298,7 +298,7 @@ function bisView(){
   <div class="scroll"><table class="as bis f-${f}">${head}<tbody>${bisRows(B.i,key,own,"")}</tbody></table></div>
   ${from&&B.up.length?`<section class="sec"><h3>Raid drops to chase</h3><p class="note" style="margin:0 0 8px">${B.from.split("|")[0]===s.c?`From Wowhead's ${esc(B.from.split("|").reverse().join(" "))} raid list, which uses your class's tier set and the same stats.`:`From Wowhead's ${esc(B.from.split("|").reverse().join(" "))} raid list, the closest finished list for your armor and stats. Tier tokens and weapons are left out, so check each tooltip before you roll.`}</p>
   <div class="scroll"><table class="as bis">${head}<tbody>${bisRows(B.up,key,own,"u")}</tbody></table></div></section>`:""}
-  <p class="note">Source: <a href="${B.url}" target="_blank" rel="noopener">Wowhead's ${esc(specName())} BiS guide</a>, updated ${esc(B.u)}. Some boss sources are still unconfirmed in Forever's data, so those just say the raid. Your pre-raid checklist is on <a href="#gear">Pre-raid gear</a>.</p>`;
+  <p class="note">Source: <a href="${B.url}" target="_blank" rel="noopener">Wowhead's ${esc(specName())} BiS guide</a>, updated ${esc(B.u)}, checked against it on Dec 20, 2026. No other site has full raid lists yet: Icy Veins hasn't filled in its raid section, and Rankedboost's and Timesaver's raid tabs still show pre-raid gear. Some boss sources are still unconfirmed in Forever's data, so those just say the raid. Your pre-raid checklist is on <a href="#gear">Pre-raid gear</a>.</p>`;
 }
 
 // ---- Item tooltips ----
