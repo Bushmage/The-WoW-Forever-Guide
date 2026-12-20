@@ -21,7 +21,7 @@ function applyTheme(){
 }
 function pickers(){
   applyTheme();
-  $("#cls").innerHTML=CLASSES.map(c=>`<option ${c===prof.c?"selected":""}>${c}</option>`).join("");
+  $("#cls").innerHTML=[...CLASSES].sort((a,b)=>a.localeCompare(b)).map(c=>`<option ${c===prof.c?"selected":""}>${c}</option>`).join("");
   $("#spc").innerHTML=SPECS.filter(x=>x.c===prof.c).map(x=>`<option value="${esc(x.s)}" ${x.s===prof.s?"selected":""}>${esc(x.s)} · ${esc(roleLabel(x))}</option>`).join("");
   
 }
@@ -357,7 +357,7 @@ const EIX={};for(const [n,v] of Object.entries(CONS))for(const [key,x] of Object
 function enchHTML(x){
   return `<div class="ttn q">${esc(x.n)}</div><div class="q2">${esc(x.e)}</div>`+
   (x.k?`<div class="ttx">Requires Enchanting ${x.k}</div>`:"")+
-  (x.m.length?`<div class="ttm"><div class="ttmh">Materials</div>${x.m.map(([q,n])=>`<div class="ttr"><span>${n==="?"?`<i>Not yet named by sources</i>`:esc(n)}</span><span>×${q}</span></div>`).join("")}</div>`:"")+
+  (x.m.length?`<div class="ttm"><div class="ttmh">Materials</div>${x.m.map(([q,n])=>{const M=MATID[n];return `<div class="ttr"><span class="tmat">${n==="?"?`<i class="ii none"></i><i>Not yet named by sources</i>`:`${M&&IIX[M[0]]!=null?iiAt(IIX[M[0]]):""}<span class="q${M?M[1]:1}">${esc(n)}</span>`}</span><span>×${q}</span></div>`}).join("")}</div>`:"")+
   (x.x?`<div class="ttx">${esc(x.x)}</div>`:"")+(x.new?`<div class="ttx ttb">New in Forever</div>`:"");
 }
 function showEnch(el){
