@@ -33,7 +33,7 @@ const itemA=(n,id,q)=>`<a class="it q${q||0}" href="${id?WH+"item="+id:whs(n)}" 
 const CNAMES=Object.keys(CONS).sort((a,b)=>b.length-a.length);
 const CRE=new RegExp("("+CNAMES.map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","g");
 const linkCons=t=>t.split(CRE).map((p,i)=>i%2?itemA(p,CONS[p][0],CONS[p][1]):esc(p)).join("");
-const itemN=n=>{const r=IL[n];return itemA(n,r&&r[0],r?r[1]:3)};
+const itemN=n=>{const C=CLSITEM[n];const r=C?[C[prof.c]||IL[n][0],(IL[n]||[0,3])[1]]:IL[n];return itemA(n,r&&r[0],r?r[1]:3)};
 const questA=n=>{const c=n.replace(/ \((new|left\/right)\)$/,""),id=QL[c]||QL[n];return `<a class="ql" href="${id?WH+"quest="+id:whs(c)}" target="_blank" rel="noopener">${esc(n)}</a>`};
 const linkList=(t,f)=>t.split(/( and | or |, | \/ | → )/).map((p,i)=>i%2?esc(p):(/^(one-hander|shield|a shield)$/i.test(p.trim())?esc(p):f(p.trim()))).join("");
 const srcH=t=>{const m=t.match(/^(.*?[Qq]uest): ([^,(]+)(.*)$/);return m?esc(m[1])+": "+questA(m[2].trim())+esc(m[3]):esc(t)};
