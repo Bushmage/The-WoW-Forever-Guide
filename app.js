@@ -36,7 +36,7 @@ const linkCons=t=>t.split(CRE).map((p,i)=>i%2?itemA(p,CONS[p][0],CONS[p][1]):esc
 const itemN=n=>{const C=CLSITEM[n];const r=C?[C[prof.c]||IL[n][0],(IL[n]||[0,3])[1]]:IL[n];return itemA(n,r&&r[0],r?r[1]:3)};
 const questA=n=>{const c=n.replace(/ \((new|left\/right)\)$/,""),id=QL[c]||QL[n];return `<a class="ql" href="${id?WH+"quest="+id:whs(c)}" target="_blank" rel="noopener">${esc(n)}</a>`};
 const linkList=(t,f)=>t.split(/( and | or |, | \/ | → )/).map((p,i)=>i%2?esc(p):(/^(one-hander|shield|a shield)$/i.test(p.trim())?esc(p):f(p.trim()))).join("");
-const srcH=t=>{const m=t.match(/^(.*?[Qq]uest): ([^,(]+)(.*)$/);return m?esc(m[1])+": "+questA(m[2].trim())+esc(m[3]):esc(t)};
+const srcH=t=>{const m=t.match(/^(.*?[Qq]uest): ([^,(]+)(.*)$/);return m?esc(m[1])+": "+questA(m[2].trim())+(/\s$/.test(m[2])?" ":"")+esc(m[3]):esc(t)};
 const LGROUP={"blackrock-depths":{"Ring of the Law":["Gorosh the Dervish","Grizzle","Eviscerator","Ok'thor the Breaker","Anub'shiah","Hedrum the Creeper","Theldren"],"Grim Guzzler":["Hurley Blackbreath","Phalanx","Ribbly Screwspigot","Plugger Spazzring"]}};
 const nrm=s=>s.toLowerCase().replace(/['’?]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 function lootMap(x){
@@ -175,11 +175,11 @@ function gearView(){
     <p class="note" style="margin:0 0 12px">Top pick first in each slot, then alternatives. Tick what you own. Kormok's drops are left out because you can only summon him through the Tier 0.5 questline. The 440 Defense crit cap (with Anticipation 5/5) is above most pre-raid sets, so stack Defense and Stamina where you can.</p>
     <div class="gear">${GEAR.map((g,i)=>`<section class="gs"><h4>${esc(g[0])}</h4>${g[1].map((it,j)=>{const k=i+"-"+j;return `<label class="gi ${j?"":"top"}"><input type="checkbox" id="g-${k}" data-g="${k}" ${own[k]?"checked":""}><span><b>${itemN(it[0])}</b><small>${srcH(it[1])}</small></span></label>`}).join("")}</section>`).join("")}</div>`;
   }
-  const key="tc-gear-"+s.c+"-"+s.s,own=store.get(key)||{};
-  const items=[["Weapons",s.w],...s.key.map(k=>{const m=k.match(/^(.*) \((.*)\)$/);return m?[m[2][0].toUpperCase()+m[2].slice(1),m[1]]:["Item",k]})];
-  return `<div class="hd"><h2>Pre-raid gear · ${esc(specName())}</h2><span class="meta">Key pieces, no Tier 0.5</span></div>
-  <p class="note" style="margin:0 0 12px">These are the pieces that matter most for your spec, from community pre-raid lists as of mid-December 2026. Tier 0.5 set pieces and Tier 1 raid set pieces are left out. Check tooltips in game, and fill other slots with your armor type's best dungeon blues.</p>
-  <div class="gear">${items.map((it,i)=>`<section class="gs"><h4>${esc(it[0])}</h4><label class="gi top"><input type="checkbox" id="g2-${i}" data-g2="${i}" data-key="${esc(key)}" ${own[i]?"checked":""}><span><b>${linkList(it[1],itemN)}</b></span></label></section>`).join("")}</div>`;
+  const L=PRE[s.c+"|"+s.s]||[],key="tc-pre-"+s.c+"-"+s.s,own=store.get(key)||{};
+  const nice=k=>{const[c,x]=k.split("|");return x+" "+c};
+  return `<div class="hd"><h2>Pre-raid gear · ${esc(specName())}</h2><span class="meta">No raid drops, no Tier 0.5</span></div>
+  <p class="note" style="margin:0 0 12px">Best pre-raid pick first in each slot (two for rings and trinkets), then an alternative. Taken from <a href="${WH}guide/classes/${{"Feral (Bear)":"druid/feral/bis-gear-tank","Feral (Cat)":"druid/feral/bis-gear-dps"}[s.s]||(s.c+"/"+s.s).toLowerCase().replace(/ /g,"-")+"/bis-gear"}" target="_blank" rel="noopener">Wowhead's ${esc(specName())} BiS guide</a> on Dec 22, 2026, skipping raid drops, Tier 0.5 set pieces and high-rank PvP gear. Where Wowhead only lists raid or Tier 0.5 items for a slot, the pick comes from a spec with the same armor and stats, and says so. Tick what you own.</p>
+  <div class="gear">${L.map(([slot,n,ids,from])=>`<section class="gs"><h4>${esc(slot)}</h4>${ids.map((id,j)=>{const it=PREI[id];if(!it)return"";return `<label class="gi ${j<n?"top":""}"><input type="checkbox" id="p-${id}-${esc(slot)}" data-g2="${id}" data-key="${esc(key)}" ${own[id]?"checked":""}><span><b>${itemA(it[0],id,it[1])}</b><small>${j<n?"":"Alternative · "}${srcH(it[2])}${from&&j===0?` · from the ${esc(nice(from))} list`:""}</small></span></label>`}).join("")}</section>`).join("")}</div>`;
 }
 
 // ---- Talent trees ----
