@@ -51,7 +51,7 @@ const lootList=items=>`<ul class="loot">${items.map(([id,n,s,q])=>`<li>${itemA(n
 const lootBlock=lbs=>{const n=lbs.reduce((t,l)=>t+l[1].length,0);return `<details class="lt"><summary>Loot (${n})</summary>${lbs.map(l=>(lbs.length>1?`<p class="lb">${esc(l[0])}</p>`:"")+lootList(l[1])).join("")}</details>`};
 function nav(cur){
   const openSet=store.get("tc-nav")||[];
-  const grp=g=>{const items=D.filter(x=>x.g===g),here=items.some(x=>x.id===cur),open=here||openSet.includes(g);
+  const grp=g=>{const items=D.filter(x=>x.g===g).sort((x,y)=>g==="Dungeons"?x.name.localeCompare(y.name):0),here=items.some(x=>x.id===cur),open=here||openSet.includes(g);
     return `<details class="grp${here?" here":""}" data-grp="${g}" ${open?"open":""}><summary><span>${g}</span><small>${items.length}</small></summary><div class="gl">${items.map(x=>a(x.id,x.name,x.b.length)).join("")}</div></details>`};
   const a=(id,name,small="")=>`<a href="#${id}" ${id===cur?'aria-current="page"':""}>${esc(name)}<small>${small}</small></a>`;
   $("#nav").innerHTML=a("home","News")+
