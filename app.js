@@ -117,6 +117,7 @@ function inst(x){
   return `<div class="hd"><h2>${esc(x.name)}</h2><span class="meta">${esc(x.meta)}</span></div>
   <ul class="facts">${x.facts.map(f=>`<li>${f}</li>`).join("")}</ul>
   ${x.img?`<button class="map ${x.tall?"tall":""}" type="button" data-img="${x.img}" aria-label="Open the ${esc(x.name)} route map full size"><img src="${x.img}" alt="${esc(x.name)} route map with numbered boss stops"><span>Tap to enlarge</span></button>`:""}
+  ${ROUTE[x.id]?`<section class="sec rglance"><h3>Route at a glance</h3>${flowH(ROUTE[x.id].s)}<p class="rnote">Each stop below says how to get there from the one before, plus what to watch while you pull.</p></section>`:""}
   ${SKIPS[x.id]?`<section class="sec skips"><h3>Skips &amp; shortcuts</h3><ul>${SKIPS[x.id].map(s=>`<li>${s}</li>`).join("")}</ul></section>`:""}
   <div class="bar"><h3>Boss order · ${RLAB[mk]} notes</h3><span class="prog" id="prog">${k} of ${n} done</span><button class="btn" id="reset" type="button">Reset run</button></div>
   <div class="bosses">${x.b.map((b,i)=>{
@@ -125,6 +126,7 @@ function inst(x){
     return `<article class="boss ${done.includes(i)?"done":""}"><div class="num ${cls}">${esc(b[0])}</div>
     <div class="bt"><h4>${esc(b[1])}</h4><label><input type="checkbox" id="d-${x.id}-${i}" data-i="${i}" ${done.includes(i)?"checked":""}>Done</label></div>
     <div class="where">${esc(b[2])}</div>
+    ${(()=>{const G=ROUTE[x.id]&&ROUTE[x.id].g[i];if(!G)return"";return `<div class="go"><p><b>Getting there</b> ${esc(G[0])}</p>${G[1].length?`<p class="gl2">On the way</p><ul>${G[1].map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:""}</div>`})()}
     <div>${b[3].length?`<div class="tags">${b[3].map(t=>`<span class="${/tank|Swap|Final|Enrage|Dangerous|Key|check/.test(t)?"hot":""}">${esc(t)}</span>`).join("")}</div>`:""}
     ${fightTop(F)}
     ${mine.length?`${F?`<p class="yr">Your job · ${RLAB[me]}</p>`:""}<ul class="mine">${mine.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:(role!=="tank"&&cls!=="step"?`<p class="none">Nothing special for ${ROLE[role].toLowerCase()}s here. Follow the tank's marks.</p>`:"")}
@@ -137,6 +139,7 @@ function inst(x){
   ${LOOT[x.id]?`<p class="note">Item links open Wowhead (WoW Forever). Loot lists: ${x.g==="Raids"?"Icy Veins boss guides; they can be incomplete until more kills are logged":"your DungeonJournal addon's data"}.</p>`:""}
   ${questsBlock(x)}`;
 }
+function flowH(s){return s.split(/(?<=\.)\s+(?=[A-Z])/).map(se=>{const m=se.match(/^([^:\u2192]{3,60}):\s*(.*)$/);const body=(m?m[2]:se).replace(/\.$/,"");return `${m?`<p class="fl">${esc(m[1])}</p>`:""}<ol class="flow">${body.split(" \u2192 ").map(it=>`<li>${esc(it)}</li>`).join("")}</ol>`}).join("")}
 function questsBlock(x){
   const Q=QUESTS[x.id];if(!Q)return "";
   const fac=store.get("tc-fac")||"All",other={Alliance:"Horde",Horde:"Alliance"}[fac];
